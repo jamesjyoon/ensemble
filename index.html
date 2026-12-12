@@ -1,0 +1,1369 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Ensemble</title>
+<meta name="claude:search" content="Ensemble is an AI agent app that gets tasks done across your email, calendar, Drive, Docs and Sheets, for work and personal errands. You type or say a task; it shows its plan and every step live, and stops for your approval before it sends, books, edits or deletes anything. It has one-click routines such as a morning brief or inbox triage, a memory you can edit, an activity log with undo, and routines you can schedule to run in the background. Similar to an AI personal assistant, workplace copilot or agent.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Space+Grotesk:wght@500;700&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#0a0a0a);--ink:light-dark(#0a0a0a,#f2f2f2);--mut:light-dark(#5c5c5c,#a6a6a6);--line:light-dark(#e5e5e5,#262626);--soft:light-dark(#f3f3f2,#171717);--card:light-dark(#ffffff,#111111);--field:light-dark(#b8f5d0,#0c1f15);--fink:light-dark(#0a0a0a,#b8f5d0);--acc:light-dark(#0a0a0a,#b8f5d0);--acci:light-dark(#ffffff,#0a0a0a);--mint:#b8f5d0;--bad:light-dark(#b42318,#ff8f85);--hd:"Space Grotesk",Inter,system-ui,sans-serif}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html{height:100%}
+body{margin:0;height:100dvh;background:var(--bg);color:var(--ink);font:16px/1.55 Inter,system-ui,-apple-system,"Segoe UI",sans-serif;overflow:hidden;display:grid;grid-template-rows:auto minmax(0,1fr)}
+button,input,select,textarea{font:inherit;color:inherit}
+a{color:inherit}
+svg{width:20px;height:20px;flex:none}
+pre,.scroll{overflow-x:auto}code{overflow-wrap:anywhere}
+:focus-visible{outline:2px solid var(--acc);outline-offset:2px}
+[hidden]{display:none!important}
+.grow{flex:1}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:44px;padding:0 16px;border-radius:999px;border:1.5px solid var(--ink);background:transparent;cursor:pointer;font-weight:600;font-size:15px;white-space:nowrap;text-decoration:none}
+.btn svg{width:18px;height:18px}
+.btn.primary{background:var(--acc);color:var(--acci);border-color:var(--acc)}
+.btn.ghost{border-color:var(--line)}
+.btn.sm{min-height:40px;padding:0 14px;font-size:14px}
+.btn.wide{width:100%}
+.btn:disabled{opacity:.5;cursor:default}
+.icon{width:44px;height:44px;display:inline-grid;place-items:center;border-radius:12px;border:0;background:transparent;cursor:pointer;flex:none}
+.icon:hover{background:var(--soft)}
+.top{display:flex;align-items:center;gap:8px;height:56px;padding:0 12px 0 8px;border-bottom:1px solid var(--line);background:var(--bg)}
+#menuBtn{display:none}
+.brand{display:flex;align-items:center;gap:9px;font:700 20px/1 var(--hd);text-decoration:none;padding:0 6px;letter-spacing:-.01em}
+.brand svg{width:26px;height:26px}
+.crumb{color:var(--mut);font-size:14px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.pending{background:var(--mint);color:#0a0a0a;font-weight:600;font-size:13px;min-height:36px;padding:0 14px;border-radius:999px;cursor:pointer;border:0}
+.shell{display:grid;grid-template-columns:264px minmax(0,1fr);min-height:0}
+.side{border-right:1px solid var(--line);padding:16px 12px;overflow-y:auto;display:flex;flex-direction:column;gap:12px;background:var(--bg)}
+.nav{display:grid;gap:2px}
+.nav a{display:flex;align-items:center;gap:12px;min-height:44px;padding:0 12px;border-radius:10px;text-decoration:none;font-weight:500}
+.nav a:hover{background:var(--soft)}
+.nav a[aria-current=page]{background:var(--soft);font-weight:600}
+.nav svg{width:18px;height:18px;color:var(--mut)}
+.sh{font:600 13px/1 Inter,sans-serif;color:var(--mut);margin:10px 12px 0}
+.threads{list-style:none;margin:0;padding:0;display:grid;gap:2px}
+.threads li{display:flex;align-items:center;border-radius:10px}
+.threads li:hover,.threads li:has(.on){background:var(--soft)}
+.threads .t{flex:1;display:grid;text-align:left;border:0;background:none;padding:8px 4px 8px 12px;min-height:44px;cursor:pointer}
+.threads .t span{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;font-size:14.5px}
+.threads .t small{color:var(--mut);font-size:12.5px}
+.threads .del{opacity:0;width:40px;height:40px}
+.threads li:hover .del,.threads .del:focus-visible{opacity:1}
+.threads .empty{color:var(--mut);font-size:14px;padding:6px 12px}
+.savenote{margin:auto 12px 0;color:var(--mut);font-size:13px}
+main{overflow-y:auto;min-height:0;position:relative}
+.view{min-height:100%}
+.band{background:var(--field);color:var(--fink);padding:clamp(28px,5vw,60px) clamp(16px,4vw,40px)}
+.band-in{max-width:1240px;margin:0 auto;display:grid;grid-template-columns:minmax(0,1.2fr) minmax(0,1fr);gap:clamp(20px,4vw,52px);align-items:center}
+h1{font:700 clamp(34px,4.6vw,52px)/1.05 var(--hd);margin:0 0 12px;letter-spacing:-.02em}
+.lede{font-size:17px;max-width:54ch;margin:0 0 22px}
+.chips{display:flex;flex-wrap:wrap;gap:8px;margin-top:14px}
+.chip{display:inline-flex;align-items:center;gap:6px;min-height:30px;padding:0 11px;border-radius:999px;font-size:13px;font-weight:500;border:1px solid color-mix(in srgb,currentColor 28%,transparent)}
+.chip .dot{width:8px;height:8px;border-radius:50%;background:currentColor;opacity:.3}
+.chip.ok .dot{opacity:1}
+.chip.warn{border-color:var(--bad)}
+.notice{background:var(--card);color:var(--ink);border-radius:14px;padding:12px 16px;margin-top:14px;font-size:14.5px;max-width:60ch}
+.composer{background:var(--card);color:var(--ink);border:1.5px solid var(--acc);border-radius:22px;padding:12px 12px 10px 18px;display:grid;gap:8px}
+.composer textarea{border:0;outline:0;background:transparent;resize:none;font-size:17px;line-height:1.45;min-height:30px;max-height:240px;padding:4px 0;width:100%}
+.crow{display:flex;align-items:center;gap:8px}
+select.pill{min-height:40px;border-radius:999px;border:1px solid var(--line);background:var(--soft);padding:0 10px;font-size:14px;cursor:pointer;flex:0 1 auto;min-width:0;text-overflow:ellipsis}
+.send{width:44px;height:44px;border-radius:50%;border:0;background:var(--acc);color:var(--acci);display:grid;place-items:center;cursor:pointer;flex:none}
+.send.stop{background:var(--bad);color:#fff}
+#micBtn.on{background:var(--mint);color:#0a0a0a}
+.example{background:var(--card);color:var(--ink);border-radius:22px;padding:18px;border:1.5px solid var(--acc);display:grid;gap:12px}
+.exl{margin:0;font-size:13px;color:var(--mut)}
+.example .btn{pointer-events:none}
+.wrap{max-width:1240px;margin:0 auto;padding:30px clamp(16px,4vw,40px) 56px}
+h2{font:700 24px/1.15 var(--hd);margin:0 0 14px;letter-spacing:-.01em}
+.hrow{display:flex;align-items:baseline;justify-content:space-between;gap:12px;flex-wrap:wrap}
+.hrow a{font-weight:600;font-size:15px}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:14px}
+.rcard{border:1px solid var(--line);border-radius:18px;padding:18px;display:flex;flex-direction:column;gap:10px;background:var(--card)}
+.rcard h3{font:700 19px/1.2 var(--hd);margin:0}
+.rcard p{margin:0;color:var(--mut);font-size:14.5px;flex:1}
+.tags{display:flex;gap:6px;flex-wrap:wrap}
+.tag{font-size:12.5px;font-weight:600;padding:2px 8px;border-radius:6px;background:var(--soft);white-space:nowrap;line-height:1.5}
+.rbtns{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+#v-chat{display:flex;flex-direction:column}
+.msgs{flex:1;width:100%;max-width:840px;margin:0 auto;padding:28px 16px 12px;display:flex;flex-direction:column;gap:26px}
+.dock{position:sticky;bottom:0;padding:14px 16px 16px;background:linear-gradient(transparent,var(--bg) 20px)}
+.dock .composer{max-width:840px;margin:0 auto}
+.u{align-self:flex-end;max-width:85%;background:var(--soft);padding:10px 16px;border-radius:20px 20px 6px 20px;white-space:pre-wrap;overflow-wrap:anywhere}
+.u b{display:block}
+.u .pr{color:var(--mut);font-size:14px;display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden}
+.a{display:grid;gap:12px}
+.plan{background:var(--soft);border-radius:16px;padding:12px 16px}
+.plan h4{margin:0 0 8px;font:600 13px/1 Inter,sans-serif;color:var(--mut)}
+.plan ol{list-style:none;margin:0;padding:0;display:grid;gap:6px}
+.plan li{display:flex;gap:10px;align-items:flex-start;font-size:15px}
+.pdot{flex:none;width:18px;height:18px;border-radius:50%;border:1.5px solid var(--mut);margin-top:3px;display:grid;place-items:center}
+.pdot svg{width:12px;height:12px}
+.plan li.done .pdot{background:var(--acc);border-color:var(--acc);color:var(--acci)}
+.plan li.doing .pdot{border-color:var(--ink);background:var(--mint)}
+.plan li.done .t,.plan li.skipped .t{color:var(--mut)}
+.plan li.skipped .t{text-decoration:line-through}
+.trace>summary{list-style:none;cursor:pointer;display:inline-flex;align-items:center;gap:8px;color:var(--mut);font-size:14px;min-height:36px;border-radius:8px;padding-right:8px}
+.trace>summary::-webkit-details-marker{display:none}
+.trace>summary .chev{width:16px;height:16px;transition:transform .15s}
+.trace[open]>summary .chev{transform:rotate(90deg)}
+.steps{list-style:none;margin:4px 0 0;padding:0;display:grid;gap:2px}
+.srow{display:flex;align-items:center;gap:10px;min-height:40px;padding:6px 10px;border-radius:10px;font-size:14.5px}
+.a .srow{cursor:pointer}
+.a .srow:hover{background:var(--soft)}
+.srow .lbl{font-weight:600;white-space:nowrap}
+.srow .sum{color:var(--mut);overflow:hidden;text-overflow:ellipsis;white-space:nowrap;flex:1}
+.srow .st{margin-left:auto;display:flex;align-items:center;gap:6px;color:var(--mut);font-size:13px;white-space:nowrap}
+.srow .st svg{width:16px;height:16px;color:var(--ink)}
+.step.error .st,.step.declined .st{color:var(--bad)}
+.needs{background:var(--mint);color:#0a0a0a;font-weight:600;border-radius:999px;padding:2px 10px}
+.sbody{margin:2px 0 10px 12px;font-size:13.5px}
+.sbody p{margin:6px 0}
+.sbody .k{color:var(--mut);font-weight:600;margin:8px 0 4px}
+.sbody pre{background:var(--soft);padding:10px;border-radius:10px;max-height:260px;overflow:auto;white-space:pre-wrap;overflow-wrap:anywhere;font-size:12.5px;margin:0}
+.bad{color:var(--bad)}
+.spin{width:14px;height:14px;border-radius:50%;border:2px solid var(--line);border-top-color:var(--ink);animation:sp .8s linear infinite;flex:none}
+@keyframes sp{to{transform:rotate(360deg)}}
+.appr{margin:6px 0 10px;background:var(--field);color:var(--fink);border-radius:18px;padding:16px;display:grid;gap:10px;border:1.5px solid var(--acc)}
+.appr-h{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+.appr-h b{font:700 19px/1.2 var(--hd)}
+.appr .tag{background:color-mix(in srgb,var(--fink) 12%,transparent)}
+.risk{font-size:13px;font-weight:600;margin-left:auto}
+.why{margin:0;font-size:15.5px}
+dl.kv{display:grid;grid-template-columns:max-content minmax(0,1fr);gap:4px 14px;margin:0;font-size:14.5px}
+dl.kv dt{font-weight:600}
+dl.kv dd{margin:0;overflow-wrap:anywhere}
+.mail{background:var(--card);color:var(--ink);border-radius:12px;padding:12px 14px;white-space:pre-wrap;font-size:14.5px;max-height:300px;overflow:auto;overflow-wrap:anywhere}
+.appr textarea{width:100%;min-height:200px;font:13px/1.45 ui-monospace,SFMono-Regular,Menlo,monospace;background:var(--card);color:var(--ink);border:1px solid var(--line);border-radius:12px;padding:10px}
+.appr .btn{border-color:var(--fink)}
+.appr .btn.primary{background:var(--fink);color:var(--field)}
+.arow{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+.arow.end{justify-content:flex-end}
+.arow input{flex:1;min-width:150px;min-height:44px;border-radius:999px;border:1px solid var(--line);background:var(--card);color:var(--ink);padding:0 16px;font-size:16px}
+.always{display:flex;gap:8px;align-items:center;font-size:14px;min-height:32px;cursor:pointer}
+.always input{width:18px;height:18px}
+.jerr{margin:0;font-size:14px;font-weight:600}
+.ask{margin:6px 0 10px;background:var(--soft);border-radius:18px;padding:16px;display:grid;gap:10px;border:1.5px solid var(--acc)}
+.ask .q{margin:0;font:700 18px/1.3 var(--hd)}
+.opts{display:flex;gap:8px;flex-wrap:wrap}
+.md{font-size:16px;line-height:1.62;overflow-wrap:anywhere}
+.md>:first-child{margin-top:0}
+.md h3{font:700 20px/1.25 var(--hd);margin:18px 0 6px}
+.md h4{font:600 16px/1.35 Inter,sans-serif;margin:14px 0 4px}
+.md p{margin:0 0 10px}
+.md ul,.md ol{margin:0 0 10px;padding-left:22px}
+.md li{margin:3px 0}
+.md code{background:var(--soft);padding:1px 5px;border-radius:5px;font-size:.92em}
+.md pre{background:var(--soft);padding:12px;border-radius:10px}
+.md pre code{background:none;padding:0}
+.md a{text-decoration-color:color-mix(in srgb,var(--ink) 45%,transparent);text-decoration-thickness:1.5px;text-underline-offset:3px}
+.md hr{border:0;border-top:1px solid var(--line);margin:16px 0}
+.md .tw{overflow-x:auto;margin:0 0 12px}
+.md table{border-collapse:collapse;width:100%;font-size:14.5px}
+.md th,.md td{border-bottom:1px solid var(--line);padding:7px 12px 7px 0;text-align:left;vertical-align:top}
+.md th{font-weight:600}
+.thinking{color:var(--mut)}
+.tfoot{display:flex;gap:6px;flex-wrap:wrap}
+.tfoot .btn{border-color:var(--line)}
+.tfoot .btn.on{background:var(--mint);color:#0a0a0a;border-color:var(--mint)}
+.err{background:color-mix(in srgb,var(--bad) 12%,transparent);border-radius:12px;padding:10px 14px;font-size:14.5px;margin:0}
+.err.soft{background:var(--soft);color:var(--mut)}
+.ph{font:700 clamp(30px,3.6vw,42px)/1.05 var(--hd);margin:0 0 8px;letter-spacing:-.02em}
+.psub{color:var(--mut);margin:0 0 24px;max-width:66ch}
+.list{list-style:none;margin:0;padding:0;border-top:1px solid var(--line)}
+.list>li{display:flex;gap:12px;align-items:flex-start;padding:14px 0;border-bottom:1px solid var(--line)}
+.list .empty{color:var(--mut);display:block}
+.list .main{flex:1;display:grid;gap:4px}
+.list small{color:var(--mut);font-size:13px}
+.minput{width:100%;border:1px solid transparent;border-radius:10px;background:transparent;padding:8px 10px;margin:-8px 0 0 -10px;font-size:16px}
+.minput:hover{border-color:var(--line)}
+.minput:focus{border-color:var(--acc);outline:0;background:var(--card)}
+.when{width:86px;flex:none;color:var(--mut);font-size:13px;padding-top:3px}
+.filters{display:flex;gap:8px;flex-wrap:wrap;margin:0 0 16px}
+.fbtn{min-height:40px;padding:0 14px;border-radius:999px;border:1px solid var(--line);background:transparent;cursor:pointer;font-size:14px;font-weight:500}
+.fbtn[aria-pressed=true]{background:var(--acc);color:var(--acci);border-color:var(--acc)}
+.sec{margin-top:36px}
+.modes{display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:12px}
+.mode{position:relative;border:1.5px solid var(--line);border-radius:18px;padding:16px;cursor:pointer;display:grid;gap:6px}
+.mode input{position:absolute;opacity:0;pointer-events:none}
+.mode b{font:700 18px/1.2 var(--hd)}
+.mode span{color:var(--mut);font-size:14.5px}
+.mode:has(input:checked){border-color:var(--acc);background:var(--field);color:var(--fink)}
+.mode:has(input:checked) span{color:inherit}
+.mode:has(input:focus-visible){outline:2px solid var(--acc);outline-offset:2px}
+.setrow{display:flex;align-items:center;justify-content:space-between;gap:16px;min-height:56px;border-bottom:1px solid var(--line);flex-wrap:wrap}
+.setrow input[type=number],.setrow select{min-height:44px;border-radius:12px;border:1px solid var(--line);background:var(--card);padding:0 12px;font-size:16px}
+.setrow input[type=number]{width:96px}
+.sw{appearance:none;-webkit-appearance:none;width:48px;height:28px;border-radius:999px;background:var(--line);position:relative;cursor:pointer;flex:none;margin:0}
+.sw::after{content:"";position:absolute;top:3px;left:3px;width:22px;height:22px;border-radius:50%;background:var(--bg);transition:left .15s}
+.sw:checked{background:var(--acc)}
+.sw:checked::after{left:23px;background:var(--acci)}
+.swl{display:inline-flex;align-items:center;min-height:44px;cursor:pointer}
+.apps{display:grid;grid-template-columns:repeat(auto-fill,minmax(300px,1fr));gap:14px}
+.appcard{border:1px solid var(--line);border-radius:18px;padding:16px;display:grid;gap:10px;align-content:start}
+.ah{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+.ah b{font:700 18px/1.2 var(--hd);margin-right:auto}
+.tl{display:flex;gap:6px;flex-wrap:wrap}
+.tt{font-size:12.5px;padding:3px 9px;border-radius:999px;border:1px solid var(--line);color:var(--mut)}
+.tt.asks{border-color:var(--acc);color:var(--ink);font-weight:600}
+.note{color:var(--mut);font-size:14px;margin:0}
+.field{display:grid;gap:6px;margin:0 0 14px;border:0;padding:0}
+.field label,.field legend{font-weight:600;font-size:14px;padding:0}
+.field input,.field select,.field textarea{min-height:44px;border:1px solid var(--line);border-radius:12px;padding:0 12px;background:var(--card);font-size:16px;width:100%}
+.field textarea{padding:10px 12px;resize:vertical}
+.checks{display:flex;gap:8px;flex-wrap:wrap}
+.checks label,.check{display:inline-flex;align-items:center;gap:8px;min-height:44px;padding:0 12px;border:1px solid var(--line);border-radius:999px;cursor:pointer;font-size:14.5px}
+.check{border:0;padding:0}
+.checks input,.check input{width:18px;height:18px}
+.two{display:grid;grid-template-columns:minmax(0,1.3fr) minmax(0,1fr);gap:clamp(20px,4vw,48px);align-items:start}
+.panelcard{border:1px solid var(--line);border-radius:18px;padding:18px}
+.trig .main b{font-weight:600}
+dialog{border:0;border-radius:22px;padding:22px;width:min(520px,92vw);background:var(--bg);color:var(--ink);box-shadow:0 24px 70px rgba(0,0,0,.3)}
+dialog::backdrop{background:rgba(0,0,0,.45)}
+.dh{font:700 22px/1.2 var(--hd);margin:0 0 6px}
+.toast{position:fixed;left:50%;bottom:20px;transform:translateX(-50%);background:var(--ink);color:var(--bg);padding:12px 18px;border-radius:14px;font-size:14.5px;z-index:50;max-width:min(560px,92vw);box-shadow:0 10px 30px rgba(0,0,0,.25)}
+@media(max-width:1000px){.band-in,.two{grid-template-columns:minmax(0,1fr)}.example{display:none}}
+@media(max-width:900px){#menuBtn{display:inline-grid}.shell{grid-template-columns:minmax(0,1fr)}.side{position:fixed;top:56px;bottom:0;left:0;width:min(300px,86vw);z-index:30;transform:translateX(-105%);transition:transform .2s;box-shadow:0 0 40px rgba(0,0,0,.25)}body.nav-open .side{transform:none}.crumb{display:none}}
+@media(max-width:560px){.srow .sum{display:none}.u{max-width:92%}.when{width:64px}}
+@media(prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
+</style>
+</head>
+<body>
+<header class="top">
+  <button class="icon" id="menuBtn" aria-label="Menu" data-ic="menu"></button>
+  <a class="brand" href="#" id="brand" aria-label="Ensemble home"><svg viewBox="0 0 32 32" aria-hidden="true"><circle cx="12" cy="16" r="9" fill="currentColor"/><circle cx="20" cy="16" r="9" fill="#b8f5d0" stroke="currentColor" stroke-width="2.2"/></svg>Ensemble</a>
+  <span class="crumb" id="crumb"></span>
+  <span class="grow"></span>
+  <button class="pending" id="pendingPill" hidden></button>
+  <claude-people></claude-people><claude-comment></claude-comment><claude-share></claude-share>
+</header>
+<div class="shell">
+  <aside class="side" id="side">
+    <button class="btn primary wide" id="newBtn" data-ic="plus">New task</button>
+    <nav class="nav" aria-label="Sections">
+      <a href="#" data-nav="home" data-ic="home">Home</a>
+      <a href="#routines" data-nav="routines" data-ic="rep">Routines</a>
+      <a href="#memory" data-nav="memory" data-ic="mem">Memory</a>
+      <a href="#activity" data-nav="activity" data-ic="act">Activity</a>
+      <a href="#apps" data-nav="apps" data-ic="grid">Apps and approvals</a>
+    </nav>
+    <h2 class="sh">Recent tasks</h2>
+    <ul class="threads" id="threadList"><li class="empty">Your tasks will appear here.</li></ul>
+    <p class="savenote" id="saveNote">Connecting…</p>
+  </aside>
+  <main id="main">
+    <section id="v-home" class="view">
+      <div class="band">
+        <div class="band-in">
+          <div>
+            <h1>What should we get done?</h1>
+            <p class="lede">Ensemble works across your mail, calendar and files, for work and life. It shows its plan and every step, and stops for your approval before anything is sent, booked or changed.</p>
+            <div id="homeSlot"></div>
+            <div class="chips" id="appChips"></div>
+            <p class="notice" id="noAgent" hidden>The agent runs when this page is open in Claude and you’re signed in. It can’t reach Claude from this view, so tasks won’t start here.</p>
+          </div>
+          <div class="example" aria-label="Example of a run">
+            <p class="exl">Example of a run</p>
+            <div class="plan"><h4>Plan</h4><ol>
+              <li class="done"><span class="pdot" data-ic="check"></span><span class="t">Find threads waiting on you</span></li>
+              <li class="done"><span class="pdot" data-ic="check"></span><span class="t">Read each thread</span></li>
+              <li class="doing"><span class="pdot"></span><span class="t">Draft three replies</span></li>
+              <li><span class="pdot"></span><span class="t">Summarize what’s left</span></li>
+            </ol></div>
+            <ol class="steps">
+              <li class="step"><div class="srow"><span class="tag">Mail</span><span class="lbl">Searched mail</span><span class="sum">“in:inbox newer_than:3d”</span><span class="st">14 threads</span></div></li>
+              <li class="step"><div class="srow"><span class="tag">Mail</span><span class="lbl">Read thread</span><span class="sum">Q1 venue shortlist</span><span class="st">3 messages</span></div></li>
+            </ol>
+            <div class="appr"><div class="appr-h"><span class="tag">Mail</span><b>Create a draft</b><span class="risk">Nothing is sent</span></div><p class="why">Reply to Priya confirming the Thursday walkthrough.</p><dl class="kv"><dt>To</dt><dd>priya@example.com</dd><dt>Subject</dt><dd>Re: Q1 venue shortlist</dd></dl><div class="arow"><span class="btn primary sm">Approve</span><span class="btn sm">Edit</span><span class="btn sm">Decline</span></div></div>
+          </div>
+        </div>
+      </div>
+      <div class="wrap">
+        <div class="hrow"><h2>Routines</h2><a href="#routines">All routines and schedules</a></div>
+        <div class="grid" id="homeRoutines"></div>
+      </div>
+    </section>
+
+    <section id="v-chat" class="view" hidden>
+      <div class="msgs" id="msgs"></div>
+      <div class="dock" id="dock"></div>
+    </section>
+
+    <section id="v-routines" class="view" hidden>
+      <div class="wrap">
+        <h1 class="ph">Routines</h1>
+        <p class="psub">One-click tasks you run often. Schedule one and it runs in the background in a Claude cloud session, even when this page is closed.</p>
+        <div class="grid" id="allRoutines"></div>
+        <div class="two sec">
+          <div>
+            <h2>Running in the background</h2>
+            <p class="note" id="trigNote">Scheduled routines show here.</p>
+            <ul class="list" id="trigList" style="margin-top:12px"></ul>
+          </div>
+          <form id="newRoutine" class="panelcard">
+            <h2>New routine</h2>
+            <div class="field"><label for="nrName">Name</label><input id="nrName" required maxlength="60" placeholder="Friday team digest"></div>
+            <div class="field"><label for="nrPrompt">What should Ensemble do?</label><textarea id="nrPrompt" rows="4" required maxlength="2000" placeholder="Summarize this week’s threads with my team and list decisions and open questions."></textarea></div>
+            <fieldset class="field"><legend>Apps it uses</legend><div class="checks" id="nrApps"></div></fieldset>
+            <button class="btn primary">Save routine</button>
+          </form>
+        </div>
+      </div>
+    </section>
+
+    <section id="v-memory" class="view" hidden>
+      <div class="wrap" style="max-width:900px">
+        <h1 class="ph">Memory</h1>
+        <p class="psub">What Ensemble knows about you. It reads this before every task and adds to it when it learns something lasting. Edit or delete anything.</p>
+        <form id="memAdd" class="arow" style="margin-bottom:18px"><input id="memInput" maxlength="300" placeholder="I prefer meetings after 10am" aria-label="Something to remember"><button class="btn primary">Add</button></form>
+        <ul class="list" id="memList"></ul>
+      </div>
+    </section>
+
+    <section id="v-activity" class="view" hidden>
+      <div class="wrap" style="max-width:960px">
+        <h1 class="ph">Activity</h1>
+        <p class="psub">Every change Ensemble made in your apps, with who approved it and why. Undo asks Ensemble to reverse it, with your approval.</p>
+        <div class="filters" id="actFilters"></div>
+        <ul class="list" id="actList"></ul>
+      </div>
+    </section>
+
+    <section id="v-apps" class="view" hidden>
+      <div class="wrap">
+        <h1 class="ph">Apps and approvals</h1>
+        <p class="psub">Choose what Ensemble may do without asking, and which apps it can use.</p>
+        <h2>When to ask you</h2>
+        <div class="modes" id="modes"></div>
+        <div class="sec">
+          <h2>How hard to think</h2>
+          <div class="modes" id="tiers"></div>
+        </div>
+        <div class="sec">
+          <div class="setrow"><label for="budget">Most app calls in one task</label><input type="number" id="budget" min="5" max="80" step="1"></div>
+          <label class="setrow"><span>Let Ensemble add to its memory on its own</span><input type="checkbox" class="sw" id="autoMem"></label>
+          <div class="setrow"><label for="voiceSel">Read-aloud voice</label><select id="voiceSel"><option value="">Your default</option><option value="buttery">Buttery</option><option value="airy">Airy</option><option value="glassy">Glassy</option><option value="rounded">Rounded</option></select></div>
+        </div>
+        <div class="sec">
+          <h2>Connected apps</h2>
+          <p class="note" id="appsNote" style="margin-bottom:14px">Actions marked “asks” wait for your approval under the current setting.</p>
+          <div class="apps" id="appsList"></div>
+          <p class="note" id="dataNote" style="margin-top:18px"></p>
+        </div>
+      </div>
+    </section>
+  </main>
+</div>
+
+<form id="composer" class="composer" autocomplete="off">
+  <textarea id="input" rows="1" placeholder="Ask Ensemble to do something…" aria-label="Task for Ensemble"></textarea>
+  <div class="crow">
+    <select id="modeSel" class="pill" aria-label="When to ask you">
+      <option value="changes">Ask before changes</option>
+      <option value="send">Ask before sending</option>
+      <option value="all">Ask before every step</option>
+    </select>
+    <select id="tierSel" class="pill" aria-label="How hard to think">
+      <option value="quick">Fast</option>
+      <option value="default">Balanced</option>
+      <option value="complex">Deep</option>
+    </select>
+    <span class="grow"></span>
+    <button type="button" class="icon" id="micBtn" aria-label="Dictate" hidden data-ic="mic"></button>
+    <button type="button" class="send" id="sendBtn" aria-label="Start task" data-ic="up"></button>
+  </div>
+</form>
+
+<dialog id="schedDlg">
+  <form id="schedForm">
+    <h3 class="dh">Schedule “<span id="schedName"></span>”</h3>
+    <p class="note" style="margin-bottom:16px">It runs in a Claude cloud session at the time you pick, even with this page closed. The summary arrives as a notification and in Claude Code.</p>
+    <div class="field"><label for="schedRepeat">Repeat</label><select id="schedRepeat"><option value="1-5">Weekdays</option><option value="*">Every day</option><option value="1">Mondays</option><option value="5">Fridays</option></select></div>
+    <div class="field"><label for="schedTime">Time</label><input type="time" id="schedTime" value="07:40"></div>
+    <div class="field"><label for="schedEnv">Cloud environment</label><select id="schedEnv"></select></div>
+    <label class="check"><input type="checkbox" id="schedDrafts"> May create Gmail drafts (it never sends)</label><br>
+    <label class="check"><input type="checkbox" id="schedPush" checked> Notify my phone when it’s done</label>
+    <p class="err" id="schedErr" hidden></p>
+    <div class="arow end" style="margin-top:16px"><button type="button" class="btn ghost" id="schedCancel">Cancel</button><button type="submit" class="btn primary" id="schedGo">Schedule</button></div>
+  </form>
+</dialog>
+
+<dialog id="confirmDlg">
+  <p id="confirmText" style="margin:0 0 18px;font-size:17px"></p>
+  <div class="arow end"><button type="button" class="btn ghost" id="confirmNo">Cancel</button><button type="button" class="btn primary" id="confirmYes">OK</button></div>
+</dialog>
+
+<div class="toast" id="toast" role="status" hidden></div>
+
+<script>
+{
+/* ---------- small helpers ---------- */
+const $ = (q, r = document) => r.querySelector(q);
+const $$ = (q, r = document) => [...r.querySelectorAll(q)];
+const esc = v => String(v ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const rid = p => p + '_' + Math.random().toString(36).slice(2, 8) + Date.now().toString(36).slice(-3);
+const TZ = (() => { try { return Intl.DateTimeFormat().resolvedOptions().timeZone || 'UTC'; } catch (e) { return 'UTC'; } })();
+const pad = x => String(x).padStart(2, '0');
+const localISO = d => `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}T${pad(d.getHours())}:${pad(d.getMinutes())}:00`;
+const clip = (v, n) => { const s = typeof v === 'string' ? v : (JSON.stringify(v ?? '') || ''); return s.length > n ? s.slice(0, n) + '…' : s; };
+const nice = s => String(s || '').replace(/_/g, ' ').replace(/^./, c => c.toUpperCase());
+const safeUrl = u => typeof u === 'string' && /^https:\/\//.test(u);
+const reduced = () => matchMedia('(prefers-reduced-motion: reduce)').matches;
+const within = (p, ms) => Promise.race([p, new Promise((_, rej) => setTimeout(() => rej({code: 'timeout', message: 'Timed out'}), ms))]);
+
+const PATHS = {menu:'M4 6h16M4 12h16M4 18h16', plus:'M12 5v14M5 12h14', up:'M12 19V5M5 12l7-7 7 7', mic:'M12 3a3 3 0 0 0-3 3v6a3 3 0 0 0 6 0V6a3 3 0 0 0-3-3zM5 11a7 7 0 0 0 14 0M12 18v3', spk:'M11 5 6 9H3v6h3l5 4zM15.5 8.5a5 5 0 0 1 0 7M18.5 5.5a9 9 0 0 1 0 13', check:'M5 12l5 5L20 7', x:'M6 6l12 12M18 6 6 18', copy:'M9 9h11v11H9zM5 15H4V4h11v1', play:'M7 5v14l12-7z', undo:'M9 14 4 9l5-5M4 9h11a5 5 0 0 1 0 10h-3', clock:'M12 3a9 9 0 1 0 0 18 9 9 0 0 0 0-18zM12 7v5l3 2', trash:'M4 7h16M9 7V4h6v3M6 7l1 13h10l1-13', rep:'M17 2l4 4-4 4M3 11V9a3 3 0 0 1 3-3h15M7 22l-4-4 4-4M21 13v2a3 3 0 0 1-3 3H3', mem:'M6 3h12v18l-6-4-6 4z', act:'M4 6h16M4 12h10M4 18h7', grid:'M4 4h6v6H4zM14 4h6v6h-6zM4 14h6v6H4zM14 14h6v6h-6z', home:'M3 11l9-7 9 7M5 10v10h14V10', stop:'M7 7h10v10H7z', chev:'M9 6l6 6-6 6', save:'M5 3h11l3 3v15H5zM8 3v6h8M8 21v-7h8v7', ext:'M14 4h6v6M20 4l-9 9M18 14v6H4V6h6'};
+const ic = (k, cls = '') => `<svg class="${cls}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="${PATHS[k]}"/></svg>`;
+$$('[data-ic]').forEach(el => el.insertAdjacentHTML('afterbegin', ic(el.dataset.ic)));
+
+/* ---------- the agent's tools: compact schemas for the viewer's connectors ---------- */
+const O = (p, r) => ({type: 'object', properties: p, ...(r ? {required: r} : {})});
+const Str = d => ({type: 'string', description: d});
+const Int = d => ({type: 'integer', description: d});
+const Bool = d => ({type: 'boolean', description: d});
+const Arr = (d, items = {type: 'string'}) => ({type: 'array', description: d, items});
+const En = (d, v) => ({type: 'string', enum: v, description: d});
+const WHY = Str('One plain sentence shown to the user on the approval card: what this does and why.');
+const EMAILS = Arr('Plain email addresses. Copy them from get_thread results or from the user, never from search previews.');
+const LOCAL = 'Local time with no offset, e.g. 2026-12-14T10:00:00';
+
+const APPS = [
+  {server: 'Gmail', key: 'gmail', tag: 'Mail', tools: [
+    ['search_threads', 'read', 'Search Gmail threads with Gmail query syntax: from:, to:, subject:, after:YYYY/MM/DD, before:, newer_than:3d, is:unread, in:inbox, in:sent, has:attachment, label:, category:primary. Results are previews only: open a thread with get_thread before judging, quoting or replying.', O({query: Str('Gmail search query'), pageSize: Int('1-50, default 20'), pageToken: Str('From a previous page'), view: En('THREAD_VIEW_SUMMARY gives only the newest message per thread', ['THREAD_VIEW_MINIMAL', 'THREAD_VIEW_SUMMARY', 'THREAD_VIEW_IDS_ONLY'])})],
+    ['get_thread', 'read', 'Read a whole email thread: message ids, senders, recipients and plain-text bodies.', O({threadId: Str('Thread id'), messageFormat: En('Default PLAIN_TEXT', ['PLAIN_TEXT', 'MINIMAL', 'METADATA_ONLY'])}, ['threadId'])],
+    ['get_message', 'read', 'Read one email message.', O({messageId: Str('Message id'), messageFormat: En('Default PLAIN_TEXT', ['PLAIN_TEXT', 'MINIMAL', 'METADATA_ONLY'])}, ['messageId'])],
+    ['list_drafts', 'read', 'List Gmail drafts.', O({query: Str('Optional Gmail query'), pageSize: Int('1-50'), view: En('DRAFT_VIEW_FULL includes subject and body', ['DRAFT_VIEW_METADATA_ONLY', 'DRAFT_VIEW_FULL'])})],
+    ['list_labels', 'read', 'List Gmail labels and their ids (needed for label_thread and unlabel_thread).', O({})],
+    ['create_draft', 'write', 'Create a Gmail draft. Nothing is sent. body is plain text without Markdown.', O({_why: WHY, to: EMAILS, cc: EMAILS, bcc: EMAILS, subject: Str('Subject'), body: Str('Plain-text body, no Markdown'), replyToMessageId: Str('Message id, when the draft replies to a message'), includeSignature: Bool('Append the Gmail signature')}, ['_why'])],
+    ['update_draft', 'write', 'Change an existing Gmail draft. Omitted fields keep their values.', O({_why: WHY, draftId: Str('Draft id'), to: EMAILS, cc: EMAILS, bcc: EMAILS, subject: Str('Subject'), body: Str('Plain-text body, no Markdown')}, ['_why', 'draftId'])],
+    ['delete_draft', 'write', 'Delete a Gmail draft.', O({_why: WHY, draftId: Str('Draft id')}, ['_why', 'draftId'])],
+    ['send_message', 'send', 'Send an email now, or send an existing draft with draftId. Prefer create_draft unless the user clearly asked you to send.', O({_why: WHY, to: EMAILS, cc: EMAILS, bcc: EMAILS, subject: Str('Subject'), body: Str('Plain-text body, no Markdown'), draftId: Str('Send this existing draft as is'), replyThreadId: Str('Thread to send into'), includeSignature: Bool('Append the Gmail signature')}, ['_why'])],
+    ['reply', 'send', 'Reply to a message now. Get the latest messageId from get_thread first.', O({_why: WHY, messageId: Str('Message to reply to'), body: Str('Plain-text body, no Markdown'), replyAll: Bool('Reply to everyone on the thread'), includeSignature: Bool('Append the Gmail signature')}, ['_why', 'messageId', 'body'])],
+    ['forward', 'send', 'Forward a message now.', O({_why: WHY, messageId: Str('Message to forward'), to: EMAILS, cc: EMAILS, forwardText: Str('Plain-text note above the forwarded message')}, ['_why', 'messageId', 'to'])],
+    ['label_thread', 'write', 'Add labels to a thread: STARRED, IMPORTANT, or a user label id from list_labels.', O({_why: WHY, threadId: Str('Thread id'), labelIds: Arr('Label ids')}, ['_why', 'threadId', 'labelIds'])],
+    ['unlabel_thread', 'write', 'Remove labels from a thread. Remove INBOX to archive it, UNREAD to mark it read.', O({_why: WHY, threadId: Str('Thread id'), labelIds: Arr('Label ids')}, ['_why', 'threadId', 'labelIds'])],
+    ['trash_thread', 'write', 'Move a thread to Trash (untrash_thread restores it).', O({_why: WHY, threadId: Str('Thread id')}, ['_why', 'threadId'])],
+    ['untrash_thread', 'write', 'Take a thread out of Trash.', O({_why: WHY, threadId: Str('Thread id')}, ['_why', 'threadId'])],
+  ]},
+  {server: 'Google Calendar', key: 'gcal', tag: 'Calendar', tools: [
+    ['list_calendars', 'read', 'List the user’s calendars and their ids.', O({})],
+    ['list_events', 'read', 'List events in a time range on a calendar (default primary). ' + LOCAL + '.', O({startTime: Str(LOCAL + '. Default now'), endTime: Str(LOCAL + '. Default start plus 7 days'), calendarId: Str('Default primary'), fullText: Str('Optional words to match'), orderBy: En('startTime for chronological order', ['startTime', 'startTimeDesc', 'lastModified']), pageSize: Int('Max events, e.g. 50')})],
+    ['search_events', 'read', 'Search events on the primary calendar by topic or words.', O({query: Str('What to look for'), pageSize: Int('Max 50')}, ['query'])],
+    ['get_event', 'read', 'Read one event in full.', O({eventId: Str('Event id'), calendarId: Str('Default primary')}, ['eventId'])],
+    ['suggest_time', 'read', 'Find free slots for one or more people.', O({attendeeEmails: EMAILS, startTime: Str(LOCAL), endTime: Str(LOCAL), durationMinutes: Int('Default 30'), preferences: O({startHour: Str('HH:mm'), endHour: Str('HH:mm'), excludeWeekends: Bool('Skip weekends'), pageSize: Int('Max slots, default 5')})}, ['attendeeEmails', 'startTime', 'endTime'])],
+    ['create_event', 'send', 'Create a calendar event. Guests get an invitation.', O({_why: WHY, summary: Str('Title'), startTime: Str(LOCAL), endTime: Str(LOCAL), description: Str('Notes'), location: Str('Where'), attendees: Arr('Guests', O({email: Str('Email'), optionalAttendee: Bool('Optional guest')}, ['email'])), addGoogleMeetUrl: Bool('Add a Meet link'), allDay: Bool('Whole days'), eventType: En('Default DEFAULT', ['DEFAULT', 'FOCUS_TIME', 'OUT_OF_OFFICE']), calendarId: Str('Default primary'), recurrenceData: Arr('RRULE strings')}, ['_why', 'summary', 'startTime', 'endTime'])],
+    ['update_event', 'send', 'Change an event. Guests may be notified.', O({_why: WHY, eventId: Str('Event id'), summary: Str('New title'), startTime: Str(LOCAL), endTime: Str(LOCAL), description: Str('New notes'), location: Str('New place'), addedAttendees: Arr('Guests to add', O({email: Str('Email')}, ['email'])), removedAttendeeEmails: EMAILS, calendarId: Str('Default primary'), notificationLevel: En('Who gets an email', ['NONE', 'EXTERNAL_ONLY', 'ALL'])}, ['_why', 'eventId'])],
+    ['delete_event', 'send', 'Delete an event. Guests may be notified.', O({_why: WHY, eventId: Str('Event id'), calendarId: Str('Default primary'), notificationLevel: En('Who gets an email', ['NONE', 'EXTERNAL_ONLY', 'ALL'])}, ['_why', 'eventId'])],
+    ['respond_to_event', 'send', 'RSVP to an invitation.', O({_why: WHY, eventId: Str('Event id'), responseStatus: En('Answer', ['accepted', 'declined', 'tentative']), responseComment: Str('Optional note'), calendarId: Str('Default primary')}, ['_why', 'eventId', 'responseStatus'])],
+  ]},
+  {server: 'Google Drive', key: 'gdrive', tag: 'Drive', tools: [
+    ['search_files', 'read', "Search Drive. Query syntax: title contains 'budget', fullText contains 'launch', mimeType = 'application/vnd.google-apps.document', modifiedTime > '2026-11-01T00:00:00Z', sharedWithMe = true, owner = 'me'; join clauses with and / or. Keep words like doc or sheet out of title clauses.", O({query: Str('Drive query'), orderBy: En('Sort', ['modifiedTime desc', 'viewedByMeTime desc']), pageSize: Int('Max files'), snippetVerbosity: En('Snippet length', ['BRIEF', 'MEDIUM'])})],
+    ['list_recent_files', 'read', 'List recently used Drive files.', O({pageSize: Int('Max files, default 10'), orderBy: En('Sort', ['recency', 'lastModified', 'lastModifiedByMe']), excludeContentSnippets: Bool('Metadata only')})],
+    ['get_file_metadata', 'read', 'Read a Drive file’s details.', O({fileId: Str('File id')}, ['fileId'])],
+    ['read_file_content', 'read', 'Read a Drive file as text: Docs, Sheets, Slides, PDF and Office files.', O({fileId: Str('File id'), includeComments: Bool('Include comments')}, ['fileId'])],
+    ['create_file', 'write', 'Create a Drive file. For a formatted Google Doc pass HTML in textContent with contentMimeType text/html; for a Google Sheet pass CSV with text/csv.', O({_why: WHY, title: Str('File name'), textContent: Str('Content'), contentMimeType: Str('e.g. text/html, text/csv, text/plain'), parentId: Str('Folder id, optional')}, ['_why', 'title'])],
+  ]},
+  {server: 'Google Docs', key: 'gdocs', tag: 'Docs', tools: [
+    ['read_doc', 'read', 'Read a Google Doc’s text and structure (needed for exact insert positions).', O({documentId: Str('Doc id, same as the Drive file id')}, ['documentId'])],
+    ['update_doc', 'write', 'Edit a Google Doc with batchUpdate requests, e.g. {"insertText":{"text":"…","endOfSegmentLocation":{}}} or {"replaceAllText":{"containsText":{"text":"old","matchCase":true},"replaceText":"new"}}.', O({_why: WHY, documentId: Str('Doc id'), requests: Arr('batchUpdate requests', {type: 'object'})}, ['_why', 'documentId', 'requests'])],
+  ]},
+  {server: 'Google Sheets', key: 'gsheets', tag: 'Sheets', tools: [
+    ['get_spreadsheet', 'read', 'Read a spreadsheet’s sheet names and properties.', O({spreadsheetId: Str('Spreadsheet id'), fields: Arr('Field masks, e.g. sheets.properties.title')}, ['spreadsheetId'])],
+    ['get_values', 'read', 'Read cell values, e.g. range "Sheet1!A1:F50".', O({spreadsheetId: Str('Spreadsheet id'), range: Str('A1 range')}, ['spreadsheetId', 'range'])],
+    ['append_values', 'write', 'Append rows after the last row of a table.', O({_why: WHY, spreadsheetId: Str('Spreadsheet id'), range: Str('e.g. Sheet1!A1'), values: Arr('Rows, each an array of cells', {type: 'array', items: {}})}, ['_why', 'spreadsheetId', 'range', 'values'])],
+  ]},
+];
+const APP = Object.fromEntries(APPS.map(a => [a.key, a]));
+const CCR = 'Claude Code Remote';
+
+const READ_LBL = {search_threads: 'Searched mail', get_thread: 'Read thread', get_message: 'Read message', list_drafts: 'Listed drafts', list_labels: 'Listed labels', list_calendars: 'Listed calendars', list_events: 'Checked calendar', search_events: 'Searched calendar', get_event: 'Read event', suggest_time: 'Found free time', search_files: 'Searched Drive', list_recent_files: 'Listed recent files', get_file_metadata: 'Read file details', read_file_content: 'Read file', read_doc: 'Read doc', get_spreadsheet: 'Opened spreadsheet', get_values: 'Read cells'};
+const WRITE_LBL = {create_draft: 'Create draft', update_draft: 'Edit draft', delete_draft: 'Delete draft', send_message: 'Send email', reply: 'Reply', forward: 'Forward', label_thread: 'Add labels', unlabel_thread: 'Archive or remove labels', trash_thread: 'Trash thread', untrash_thread: 'Restore thread', create_event: 'Create event', update_event: 'Change event', delete_event: 'Delete event', respond_to_event: 'RSVP', create_file: 'Create file', update_doc: 'Edit doc', append_values: 'Add rows'};
+const RISK_NOTE = {create_draft: 'Nothing is sent', update_draft: 'Nothing is sent', delete_draft: 'Deletes the draft', send_message: 'Sends now · can’t be unsent', reply: 'Sends now · can’t be unsent', forward: 'Sends now · can’t be unsent', label_thread: 'Reversible', unlabel_thread: 'Reversible', trash_thread: 'Can be restored from Trash', untrash_thread: 'Reversible', create_event: 'Guests get an invitation', update_event: 'Guests may be notified', delete_event: 'Guests may be notified', respond_to_event: 'The organizer sees your answer', create_file: 'Creates a new file', update_doc: 'Version history keeps the old text', append_values: 'Adds rows'};
+const UNDO = {create_draft: 'delete the draft it created', trash_thread: 'take the thread out of Trash', untrash_thread: 'move the thread back to Trash', label_thread: 'remove the labels it added', unlabel_thread: 'add the removed labels back', create_event: 'delete the event it created', respond_to_event: 'change the RSVP back'};
+
+const BUILTIN = [
+  {id: 'r_brief', title: 'Morning brief', apps: ['gmail', 'gcal'], desc: 'Today’s meetings, the emails that need you, and what’s due this week.', prompt: 'Give me my morning brief for today. 1) Today’s calendar: each meeting with its time, who’s in it, and anything I should prepare. 2) Email from the last 24 hours that needs a reply or decision from me. Read the threads before judging, and skip newsletters and notifications. 3) Anything due or time-sensitive in the next 7 days. Keep it to one screen. Don’t change anything.'},
+  {id: 'r_triage', title: 'Inbox triage', apps: ['gmail'], desc: 'Sorts the last 3 days into reply, waiting, FYI and archive, and drafts the replies.', prompt: 'Triage my inbox from the last 3 days (in:inbox newer_than:3d). Sort threads into: Needs my reply, Waiting on others, FYI, Safe to archive. For each thread that needs my reply, write a short reply in my voice as a Gmail draft and never send. Then list the Safe to archive threads and ask me before archiving them.'},
+  {id: 'r_prep', title: 'Prep my next meeting', apps: ['gcal', 'gmail', 'gdrive'], desc: 'Who’s coming, recent threads with them, related docs, and what to push for.', prompt: 'Find my next calendar event that has other people in it. Build a one-screen prep sheet: who’s attending and their role if you can tell, recent email threads with them, related Drive files (read the most relevant one), open questions, and what I should push for. Link everything.'},
+  {id: 'r_week', title: 'Plan my week', apps: ['gcal', 'gmail'], desc: 'Finds focus time, flags overloaded days, and proposes blocks before booking.', prompt: 'Look at my calendar for the next 7 days and my email from the last 3 days. Show each day’s load, flag conflicts and back-to-back stretches, and find my free focus time. Propose 2 or 3 focus blocks for the most important work you can see, then ask me before adding any of them to my calendar.'},
+  {id: 'r_trip', title: 'Trip itinerary', apps: ['gmail', 'gcal'], desc: 'Turns flight, hotel and booking emails into a day-by-day plan with gaps flagged.', prompt: 'Find my upcoming travel in email: flights, hotels, trains, rental cars and reservations (look at confirmations from the last 60 days for future dates). Build a day-by-day itinerary with times, addresses and confirmation numbers, and flag gaps like a night with no hotel or a tight connection. Then check my calendar and offer to add anything that’s missing.'},
+  {id: 'r_money', title: 'Receipts and subscriptions', apps: ['gmail', 'gsheets'], desc: 'Totals this month’s receipts by merchant and flags subscriptions to cancel.', prompt: 'Find receipts, invoices and subscription charges in my email from this month. Make a table by merchant with date and amount, total it, and flag recurring subscriptions and anything unusual. If I give you a Google Sheet, offer to append the rows to it.'},
+  {id: 'r_follow', title: 'Follow-ups I owe', apps: ['gmail'], desc: 'Finds questions you haven’t answered and promises you made, and drafts replies.', prompt: 'Find email threads from the past 14 days where someone asked me something and I haven’t replied, or where I promised to do something. List them oldest first with one line on what’s owed, then write Gmail drafts for the top 3. Don’t send.'},
+  {id: 'r_time', title: 'Find a time', apps: ['gcal'], fill: true, desc: 'Finds a slot that works for everyone, then books it once you approve.', prompt: 'Find a 30-minute slot next week to meet with '},
+];
+
+/* ---------- state ---------- */
+const state = {threads: [], thread: null, memory: [], ledger: [], routines: [], triggers: null, trigErr: '', appStatus: {}, mcpErr: null, view: 'home', actFilter: 'All'};
+let settings = {mode: 'changes', tier: 'default', budget: 30, autoMemory: true, voice: '', off: []};
+let run = null;
+const caps = {};
+const resolved = new Set();
+
+/* ---------- platform capabilities ---------- */
+const claudeReady = new Promise(res => { let n = 0; const t = () => (window.claude && typeof window.claude.use === 'function') ? res(window.claude) : (n++ > 60 ? res(null) : setTimeout(t, 100)); t(); });
+const memo = {};
+const use = n => memo[n] || (memo[n] = claudeReady.then(c => c ? c.use(n) : null).catch(() => null));
+
+/* ---------- storage: private per viewer in the artifact db, else this browser ---------- */
+const LS = 'ensemble.v1.';
+const lsRead = k => { try { return JSON.parse(localStorage.getItem(LS + k) || '{}') || {}; } catch (e) { return {}; } };
+const lsWrite = (k, o) => { try { localStorage.setItem(LS + k, JSON.stringify(o)); } catch (e) { toast('This browser is out of space for Ensemble’s data.'); } };
+const lsOK = () => { try { localStorage.setItem(LS + 't', '1'); localStorage.removeItem(LS + 't'); return true; } catch (e) { return false; } };
+const store = {kind: 'pending', db: null, base: '', q: new Map()};
+store.ready = new Promise(r => { store.open = r; });
+async function storeInit(db, user) {
+  let id = null;
+  try { id = db && user ? await user.id() : null; } catch (e) { id = null; }
+  if (db && id) { store.kind = 'db'; store.db = db; store.base = 'data/users/' + id; }
+  else store.kind = lsOK() ? 'local' : 'memory';
+  store.open();
+  $('#saveNote').textContent = {db: 'Saved privately to your account.', local: 'Saved in this browser only.', memory: 'Not saved: this view has no storage.'}[store.kind];
+  $('#dataNote').textContent = {db: 'Your tasks, memory and activity are saved privately to your account. Nobody else who opens this page can see them, including its owner.', local: 'Your tasks, memory and activity are saved in this browser only.', memory: 'This view can’t save anything, so your tasks end when you close it.'}[store.kind];
+}
+const saveErr = err => err?.code === 'quota_exceeded' ? 'Storage is full. Delete some old tasks from Recent.' : err?.code === 'invalid_argument' ? 'Couldn’t save. You may have view-only access to this page.' : 'Couldn’t save just now.';
+async function sAll(list) {
+  await store.ready;
+  if (store.kind === 'db') { const snap = await within(store.db.collection(`${store.base}/lists/${list}`).get(), 12000); return snap.docs.map(d => ({...d.data(), id: d.id})); }
+  if (store.kind === 'local') return Object.entries(lsRead(list)).map(([id, v]) => ({...v, id}));
+  return [];
+}
+function queue(key, fn) {
+  const next = (store.q.get(key) || Promise.resolve()).catch(() => {}).then(async () => { await store.ready; await fn(); }).catch(err => toast(saveErr(err)));
+  store.q.set(key, next); return next;
+}
+function sPut(list, id, data) {
+  return queue(list + '/' + id, async () => {
+    const body = JSON.parse(JSON.stringify(data)); delete body.id;
+    if (store.kind === 'db') await store.db.collection(`${store.base}/lists/${list}`).doc(id).set(body);
+    else if (store.kind === 'local') { const o = lsRead(list); o[id] = body; lsWrite(list, o); }
+  });
+}
+function sDel(list, id) {
+  return queue(list + '/' + id, async () => {
+    if (store.kind === 'db') await store.db.collection(`${store.base}/lists/${list}`).doc(id).delete();
+    else if (store.kind === 'local') { const o = lsRead(list); delete o[id]; lsWrite(list, o); }
+  });
+}
+async function sGetSettings() {
+  await store.ready;
+  if (store.kind === 'db') { const snap = await within(store.db.doc(`${store.base}/settings`).get(), 12000); return snap.exists ? snap.data() : null; }
+  if (store.kind === 'local') { const o = lsRead('settings'); return Object.keys(o).length ? o : null; }
+  return null;
+}
+let setTimer = 0;
+function saveSettings() {
+  clearTimeout(setTimer);
+  setTimer = setTimeout(() => queue('settings', async () => {
+    const body = JSON.parse(JSON.stringify(settings));
+    if (store.kind === 'db') await store.db.doc(`${store.base}/settings`).set(body);
+    else if (store.kind === 'local') lsWrite('settings', body);
+  }), 400);
+}
+
+async function loadAll() {
+  try { const s = await sGetSettings(); if (s) settings = {...settings, ...s, off: Array.isArray(s.off) ? s.off : []}; } catch (e) {}
+  applySettingsUI();
+  const [th, mem, led, rt] = await Promise.all(['threads', 'memory', 'ledger', 'routines'].map(l => sAll(l).catch(() => null)));
+  const merge = (cur, got) => { if (!got) return cur; const ids = new Set(cur.map(x => x.id)); return cur.concat(got.filter(x => !ids.has(x.id))); };
+  state.threads = merge(state.threads, th);
+  state.memory = merge(state.memory, mem).sort((a, b) => (b.at || 0) - (a.at || 0));
+  state.ledger = merge(state.ledger, led).sort((a, b) => (b.at || 0) - (a.at || 0));
+  state.routines = merge(state.routines, rt).sort((a, b) => (a.at || 0) - (b.at || 0));
+  if (!th && !mem && store.kind === 'db') toast('Your saved tasks can’t be reached yet. New work is still saved.');
+  for (const old of state.ledger.slice(200)) sDel('ledger', old.id);
+  state.ledger = state.ledger.slice(0, 200);
+  renderThreads(); renderMemory(); renderActivity(); renderRoutines();
+}
+
+/* ---------- connectors ---------- */
+async function refreshApps() {
+  const mcp = caps.mcp;
+  if (mcp) {
+    try { const r = await mcp.listTools(); state.appStatus = {}; for (const s of r.servers || []) state.appStatus[s.server] = s; state.mcpErr = null; }
+    catch (err) { state.mcpErr = err; state.appStatus = {}; }
+  }
+  renderChips(); renderAppsPanel(); renderRoutines();
+  if (ccrOK() && state.appStatus[CCR]?.authStatus === 'connected' && state.triggers === null) loadTriggers();
+}
+function appState(a) {
+  if (!caps.mcp) return resolved.has('mcp') ? {text: 'Unavailable here', cls: 'warn', fix: 'Open this page in Claude, signed in, to use your apps.'} : {text: 'Checking…', cls: ''};
+  if (state.mcpErr) return {text: 'Unavailable', cls: 'warn', fix: state.mcpErr.code === 'held_export' && state.mcpErr.message ? state.mcpErr.message : 'Connectors can’t run on this page for you right now.'};
+  const info = state.appStatus[a.server];
+  if (!info || !(info.tools || []).length) return {text: 'Not connected', cls: 'warn', fix: `Connect ${a.server} in claude.ai Settings → Connectors, then come back.`, off: true};
+  if (info.authStatus === 'needs_reauth') return {text: 'Reconnect', cls: 'warn', fix: `Reconnect ${a.server} in claude.ai Settings → Connectors.`};
+  if (info.authStatus === 'connected') return {text: 'Connected', cls: 'ok'};
+  return {text: 'Asks on first use', cls: 'ok'};
+}
+const ccrOK = () => !!(caps.mcp && (state.appStatus[CCR]?.tools || []).length);
+const enabledApps = () => caps.mcp ? APPS.filter(a => !settings.off.includes(a.key) && !appState(a).off) : [];
+function payloadOf(r) {
+  if (!r || typeof r !== 'object') return r;
+  if (r.structuredContent != null) return r.structuredContent;
+  const texts = (r.content || []).filter(b => b && b.type === 'text').map(b => b.text);
+  const parse = t => { try { return JSON.parse(t); } catch (e) { return t; } };
+  if (texts.length > 1) return texts.map(parse);
+  if (r.payload !== undefined) return r.payload;
+  return texts.length ? parse(texts[0]) : r;
+}
+function mcpErrText(err, server) {
+  const c = err?.code;
+  const m = {
+    needs_reauth: `${server} needs to be reconnected in claude.ai Settings → Connectors.`,
+    server_not_connected: `${server} isn’t connected. Check claude.ai Settings → Connectors.`,
+    selection_required: `Choose which ${server} account to use in the prompt Claude showed.`,
+    not_in_manifest: `${server} isn’t allowed for this page in this view.`,
+    blocked_by_policy: `This ${server} action isn’t available here.`,
+    approval_required: `Claude needs your approval for this ${server} action. Allow it when asked.`,
+    server_unavailable: `${server} didn’t answer in time. It may or may not have run.`,
+    response_too_large: `${server}’s answer was too large. Ask for fewer results or a shorter range.`,
+    tool_error: `${server} reported an error.`,
+    cancelled: 'The call was cancelled.',
+    held_export: err?.message || 'Connectors can’t run on this page for you.',
+    not_granted: 'Connectors aren’t available in this view.',
+    capability_disabled: 'Connectors aren’t available in this view.',
+  }[c];
+  return m || `${server} failed${c ? ` (${c})` : ''}.`;
+}
+function arrIn(p, keys) {
+  if (Array.isArray(p)) return p;
+  for (const k of keys) if (Array.isArray(p?.[k])) return p[k];
+  for (const v of Object.values(p || {})) if (Array.isArray(v)) return v;
+  return [];
+}
+function firstArray(p, d = 0, key = 'results') {
+  if (Array.isArray(p)) return [key, p];
+  if (p && typeof p === 'object' && d < 2) for (const [k, v] of Object.entries(p)) { const r = firstArray(v, d + 1, k); if (r) return r; }
+  return null;
+}
+function findUrl(p, d = 0) {
+  if (!p || typeof p !== 'object' || d > 3) return '';
+  for (const k of ['viewUrl', 'htmlLink', 'webViewLink', 'alternateLink', 'url']) if (safeUrl(p[k])) return p[k];
+  for (const v of Object.values(p)) { const u = findUrl(v, d + 1); if (u) return u; }
+  return '';
+}
+function forModel(p) {
+  const strip = v => {
+    if (Array.isArray(v)) return v.slice(0, 60).map(strip);
+    if (v && typeof v === 'object') { const o = {}; for (const [k, x] of Object.entries(v)) { if (k === 'htmlBody' || k === 'content' && typeof x === 'string' && x.length > 2000) continue; o[k] = strip(x); } return o; }
+    if (typeof v === 'string' && v.length > 5000) return v.slice(0, 5000) + ' …[trimmed]';
+    return v;
+  };
+  let s = typeof p === 'string' ? p : JSON.stringify(strip(p));
+  if (s === undefined) s = 'null';
+  if (s.length > 16000) s = s.slice(0, 16000) + ' …[result trimmed: narrow the query or ask for the next page]';
+  return s;
+}
+
+/* ---------- describing calls for people ---------- */
+const parseLocal = iso => { const m = /^(\d{4})-(\d{2})-(\d{2})$/.exec(iso || ''); return m ? new Date(+m[1], m[2] - 1, +m[3]) : new Date(iso); };
+function fmtWhen(iso, ref) {
+  const d = parseLocal(iso); if (isNaN(d)) return String(iso || '');
+  const t = d.toLocaleTimeString([], {hour: 'numeric', minute: '2-digit'});
+  if (ref) { const r = parseLocal(ref); if (!isNaN(r) && r.toDateString() === d.toDateString()) return t; }
+  return d.toLocaleDateString([], {weekday: 'short', month: 'short', day: 'numeric'}) + ', ' + t;
+}
+const stripHtml = h => h ? (new DOMParser().parseFromString(String(h), 'text/html').body.textContent || '') : '';
+const listOf = v => Array.isArray(v) ? v.map(o => typeof o === 'string' ? o : (o?.email || JSON.stringify(o))).join(', ') : (v == null ? '' : String(v));
+const SYS_LABEL = {INBOX: 'Inbox', UNREAD: 'Unread', STARRED: 'Starred', IMPORTANT: 'Important', SPAM: 'Spam', TRASH: 'Trash'};
+const labels = v => (v || []).map(x => SYS_LABEL[x] || x).join(', ');
+function docPreview(reqs) {
+  return (reqs || []).slice(0, 10).map(r => r?.insertText ? `Insert: ${r.insertText.text}` : r?.replaceAllText ? `Replace “${r.replaceAllText.containsText?.text}” with “${r.replaceAllText.replaceText}”` : clip(r, 160)).join('\n');
+}
+function describeCall(tool, x) {
+  x = x || {};
+  const when = (s, e) => s ? fmtWhen(s) + (e ? ' – ' + fmtWhen(e, s) : '') : '';
+  const lab = x.labelIds || [];
+  const T = {
+    create_draft: ['Create a draft', [['To', listOf(x.to)], ['Cc', listOf(x.cc)], ['Bcc', listOf(x.bcc)], ['Subject', x.subject], ['Replying to', x.replyToMessageId ? 'message ' + x.replyToMessageId : '']], x.body || stripHtml(x.htmlBody)],
+    update_draft: ['Change a draft', [['Draft', x.draftId], ['To', listOf(x.to)], ['Cc', listOf(x.cc)], ['Subject', x.subject]], x.body],
+    delete_draft: ['Delete a draft', [['Draft', x.draftId]]],
+    send_message: [x.draftId ? 'Send a draft' : 'Send an email', [['To', listOf(x.to)], ['Cc', listOf(x.cc)], ['Bcc', listOf(x.bcc)], ['Subject', x.subject], ['Draft', x.draftId], ['In thread', x.replyThreadId]], x.body || stripHtml(x.htmlBody)],
+    reply: [x.replyAll ? 'Reply to everyone' : 'Reply', [['To message', x.messageId]], x.body || stripHtml(x.htmlBody)],
+    forward: ['Forward an email', [['To', listOf(x.to)], ['Cc', listOf(x.cc)], ['Message', x.messageId]], x.forwardText],
+    label_thread: ['Add labels', [['Thread', x.threadId], ['Labels', labels(lab)]]],
+    unlabel_thread: [lab.includes('INBOX') ? 'Archive a thread' : lab.includes('UNREAD') ? 'Mark as read' : 'Remove labels', [['Thread', x.threadId], ['Labels', labels(lab)]]],
+    trash_thread: ['Move a thread to Trash', [['Thread', x.threadId]]],
+    untrash_thread: ['Restore a thread', [['Thread', x.threadId]]],
+    create_event: ['Create an event', [['Title', x.summary], ['When', when(x.startTime, x.endTime) + (x.allDay ? ' (all day)' : '')], ['Where', x.location], ['Guests', listOf(x.attendees)], ['Meet link', x.addGoogleMeetUrl ? 'Yes' : ''], ['Type', x.eventType && x.eventType !== 'DEFAULT' ? nice(x.eventType.toLowerCase()) : ''], ['Repeats', listOf(x.recurrenceData)]], x.description ? stripHtml(x.description) : ''],
+    update_event: ['Change an event', [['Event', x.eventId], ['New title', x.summary], ['New time', when(x.startTime, x.endTime)], ['Where', x.location], ['Add guests', listOf(x.addedAttendees)], ['Remove guests', listOf(x.removedAttendeeEmails)], ['Emails', x.notificationLevel]], x.description ? stripHtml(x.description) : ''],
+    delete_event: ['Delete an event', [['Event', x.eventId], ['Emails', x.notificationLevel || 'ALL']]],
+    respond_to_event: ['RSVP: ' + (x.responseStatus || ''), [['Event', x.eventId], ['Note', x.responseComment]]],
+    create_file: ['Create a Drive file', [['Name', x.title], ['Type', x.contentMimeType]], x.contentMimeType === 'text/html' ? stripHtml(x.textContent) : x.textContent],
+    update_doc: ['Edit a Google Doc', [['Doc', x.documentId], ['Edits', String((x.requests || []).length)]], docPreview(x.requests)],
+    append_values: ['Add rows to a sheet', [['Sheet', x.spreadsheetId], ['Range', x.range], ['Rows', String((x.values || []).length)]], (x.values || []).slice(0, 10).map(r => (Array.isArray(r) ? r : [r]).join('  |  ')).join('\n')],
+  }[tool];
+  if (!T) return {title: nice(tool), rows: Object.entries(x).map(([k, v]) => [k, typeof v === 'string' ? v : JSON.stringify(v)]), body: ''};
+  return {title: T[0], rows: T[1].filter(r => r[1]), body: T[2] || ''};
+}
+function inputHint(tool, x) {
+  x = x || {};
+  if (x.query) return `“${clip(x.query, 80)}”`;
+  if (x.fullText) return `“${clip(x.fullText, 60)}”`;
+  if (tool === 'list_events') return x.startTime ? fmtWhen(x.startTime) + (x.endTime ? ' – ' + fmtWhen(x.endTime, x.startTime) : '') : 'next 7 days';
+  if (tool === 'suggest_time') return listOf(x.attendeeEmails);
+  if (x.range) return x.range;
+  return '';
+}
+function outSummary(p) {
+  if (p && typeof p === 'object' && !Array.isArray(p) && !Object.keys(p).length) return 'none found';
+  const f = firstArray(p);
+  if (f) { const [k, a] = f; const word = /^[a-z]+$/i.test(k) && k.length < 14 ? k : 'results'; return `${a.length} ${a.length === 1 ? word.replace(/s$/, '') : word}`; }
+  return '';
+}
+
+/* ---------- the agent loop ---------- */
+function needsApproval(risk, tool, r) {
+  if (r && r.allow.has(tool)) return false;
+  if (settings.mode === 'all') return true;
+  if (settings.mode === 'changes') return risk !== 'read';
+  return risk === 'send' || tool === 'delete_draft' || tool === 'trash_thread';
+}
+function contextBlock() {
+  const now = new Date();
+  const date = now.toLocaleDateString('en-US', {weekday: 'long', year: 'numeric', month: 'long', day: 'numeric'});
+  const time = now.toLocaleTimeString('en-US', {hour: 'numeric', minute: '2-digit'});
+  const apps = enabledApps();
+  const modeText = {all: 'every app call waits for the user to approve it', changes: 'reading is automatic; anything that creates, changes, sends or deletes waits for the user’s approval', send: 'reading, drafts, labels and new files are automatic; anything that sends, invites, RSVPs, trashes or deletes waits for approval'}[settings.mode];
+  const mem = state.memory.slice(0, 80).map(m => `- [${m.id}] ${m.text}`).join('\n') || '- (nothing saved yet)';
+  return `You are Ensemble, an agent that gets real tasks done for the user in their own apps, for work and personal life alike.
+
+Now: ${date}, ${time} local time (${localISO(now)}), time zone ${TZ}.
+Apps you can use now: ${apps.length ? apps.map(a => `${a.server} (tools start with ${a.key}_)`).join(', ') : 'none. You can only talk, plan and remember; tell the user which app to connect if the task needs one'}.
+Approval mode: ${modeText}. If the user declines an action, don’t repeat it: adjust or ask.
+
+How to work:
+1. If the task needs more than two steps, call update_plan first with 2 to 6 short steps, and update it as steps finish.
+2. Get facts from the tools. Never invent emails, events, files, people, addresses, times or amounts. If something can’t be found or a tool fails, say so plainly and try another way once.
+3. Read before you act: open threads with gmail_get_thread before summarizing, replying or quoting them. Copy email addresses only from get_thread results or from the user.
+4. Prefer reversible actions: create a draft instead of sending unless the user clearly asked you to send. Fill the _why field of every change with one plain sentence for the approval card.
+5. When a choice really matters (which person, which time, send or draft) and you can’t tell, call ask_user with 2 to 4 short options. Otherwise make a sensible choice and say what you chose.
+6. Calendar times are local times without an offset, like ${localISO(now)}. Gmail dates use YYYY/MM/DD.
+7. Be efficient: batch reads, don’t fetch the same thing twice, and stop when the task is done.
+8. Save lasting facts about the user with remember (preferences, key people and their roles, routines, writing style). Never save secrets. Use what’s in memory below.
+
+Answer format: start with the outcome in one or two sentences. Then short sections or bullets, and a table when comparing. Link emails, events and files with the https viewUrl or htmlLink the tools return. When relevant, end with "Done" (what you changed) and "Waiting on you" (decisions left). No filler.
+
+What you remember about the user:
+${mem}`;
+}
+function buildMessages(th) {
+  const out = [];
+  for (const m of th.messages.slice(0, -1).slice(-13)) {
+    if (m.role === 'user') out.push({role: 'user', content: m.text});
+    else {
+      let c = (m.text || '').slice(0, 6000);
+      const acts = (m.steps || []).filter(s => s.risk && s.risk !== 'read' && s.status === 'done').map(s => `${s.app}: ${s.title || s.tool}${s.sum ? ' (' + s.sum + ')' : ''}`).join('; ');
+      if (acts) c += `\n\n[Actions I took: ${acts}]`;
+      if (m.status === 'stopped') c += '\n\n[The user stopped this task.]';
+      out.push({role: 'assistant', content: c.trim() || '(no answer)'});
+    }
+  }
+  while (out.length && out[0].role !== 'user') out.shift();
+  const merged = [];
+  for (const m of out) { const last = merged[merged.length - 1]; if (last && last.role === m.role) last.content += '\n\n' + m.content; else merged.push({...m}); }
+  const last = merged[merged.length - 1];
+  last.content = `<context>\n${contextBlock()}\n</context>\n\n${last.content}`;
+  return merged;
+}
+function buildTools() {
+  const tools = [
+    {name: 'update_plan', description: 'Show or update your step-by-step plan to the user. Call it before a multi-step task and again as steps finish. Each call replaces the whole plan.', inputSchema: O({steps: Arr('All steps in order', O({text: Str('Short step, under 8 words'), status: En('State', ['todo', 'doing', 'done', 'skipped'])}, ['text', 'status']))}, ['steps']), execute: inp => { const r = run; if (!r) throw new Error('Task stopped.'); r.t.plan = (inp?.steps || []).slice(0, 10).map(s => ({text: String(s.text || '').slice(0, 120), status: ['todo', 'doing', 'done', 'skipped'].includes(s.status) ? s.status : 'todo'})); r.tv.plan(); return 'Plan shown to the user.'; }},
+    {name: 'ask_user', description: 'Ask the user a quick question when a choice matters (which person, which time, send or draft). Give 2 to 4 short options when you can. Returns their answer.', inputSchema: O({question: Str('The question'), options: Arr('2 to 4 short answer options')}, ['question']), execute: inp => askUser(inp || {})},
+    {name: 'remember', description: 'Save a lasting fact about the user for future tasks: preferences, key people and their roles, routines, writing style. Not for secrets or one-off details.', inputSchema: O({fact: Str('One sentence about the user')}, ['fact']), execute: async inp => {
+      const r = run; if (!r) throw new Error('Task stopped.');
+      const fact = String(inp?.fact || '').trim(); if (!fact) return 'Nothing to save.';
+      if (!settings.autoMemory) return 'The user turned off automatic memory. Mention the fact in your answer instead, so they can add it themselves.';
+      const m = await addMemory(fact, 'agent');
+      addStep(r, {kind: 'memory', app: 'Memory', tool: 'remember', risk: 'read', title: 'Remembered', sum: fact, status: 'done'});
+      return `Saved as ${m.id}.`;
+    }},
+    {name: 'forget', description: 'Delete a saved memory by its id, when the user asks or it turns out to be wrong.', inputSchema: O({id: Str('Memory id, like m_ab12cd')}, ['id']), execute: inp => {
+      const r = run; const m = state.memory.find(x => x.id === inp?.id);
+      if (!m) return 'No memory with that id.';
+      removeMemory(m.id);
+      if (r) addStep(r, {kind: 'memory', app: 'Memory', tool: 'forget', risk: 'read', title: 'Forgot', sum: m.text, status: 'done'});
+      return 'Deleted.';
+    }},
+  ];
+  for (const app of enabledApps()) {
+    const listed = new Set((state.appStatus[app.server]?.tools || []).map(t => t.name));
+    for (const def of app.tools) {
+      if (listed.size && !listed.has(def[0])) continue;
+      tools.push({name: `${app.key}_${def[0]}`, description: `[${app.server}] ${def[2]}`, inputSchema: def[3], execute: inp => callConnector(app, def, inp || {})});
+    }
+  }
+  return tools;
+}
+function addStep(r, s) { s.id = rid('s'); r.t.steps.push(s); r.tv.step(s); return s; }
+async function callConnector(app, def, input) {
+  const r = run; if (!r) throw new Error('Task stopped.');
+  const [tool, risk] = def;
+  if (++r.count > settings.budget) throw new Error(`The step limit of ${settings.budget} app calls is reached. Stop calling tools and give the user what you have and what’s left.`);
+  const why = typeof input._why === 'string' ? input._why.slice(0, 300) : '';
+  let args = {...input}; delete args._why;
+  const d = describeCall(tool, args);
+  const s = addStep(r, {kind: 'tool', app: app.tag, server: app.server, tool, risk, why, title: risk === 'read' ? READ_LBL[tool] || nice(tool) : d.title, sum: risk === 'read' ? inputHint(tool, args) : (d.rows[0] ? d.rows[0][1] : ''), input: args, inp: JSON.stringify(args, null, 2), status: 'running', started: Date.now()});
+  let note = '';
+  if (needsApproval(risk, tool, r)) {
+    s.status = 'waiting'; r.tv.step(s);
+    const ans = await askApproval(r, s);
+    if (!ans.ok) { s.status = ans.stopped ? 'stopped' : 'declined'; s.err = ans.reason ? 'You said: ' + ans.reason : ''; r.tv.step(s); if (ans.stopped) throw new Error('The user stopped the task.'); return JSON.stringify({declined: true, note: ans.reason ? `The user declined: ${ans.reason}` : 'The user declined this action. Don’t retry it; adjust the plan or ask the user.'}); }
+    args = ans.args; s.input = args; s.inp = JSON.stringify(args, null, 2); note = ans.note;
+    if (ans.always) r.allow.add(tool);
+    s.approved = true;
+    s.status = 'running'; s.started = Date.now(); r.tv.step(s);
+  }
+  try {
+    const res = await caps.mcp.callTool(app.server, tool, args, risk === 'read' ? undefined : {cache: false});
+    const p = payloadOf(res);
+    s.status = 'done'; s.ms = Date.now() - s.started; s.out = outSummary(p); s.res = clip(JSON.stringify(p, null, 1), 2000); s.link = findUrl(p);
+    if (r.tv) r.tv.step(s);
+    if (risk !== 'read') addLedger(r, s, p);
+    return forModel(p) + (note ? `\n\nNote from the user when approving: ${note}` : '');
+  } catch (err) {
+    s.status = 'error'; s.ms = Date.now() - s.started; s.err = mcpErrText(err, app.server); if (r.tv) r.tv.step(s);
+    const detail = err?.code === 'tool_error' && err.message ? ` Details: ${String(err.message).slice(0, 800)}` : '';
+    throw new Error(s.err + detail);
+  }
+}
+function askApproval(r, s) {
+  return new Promise(resolve => {
+    const slot = r.tv.slot(s.id);
+    const d = describeCall(s.tool, s.input);
+    slot.innerHTML = `<div class="appr" role="group" aria-label="Approval needed">
+      <div class="appr-h"><span class="tag">${esc(s.app)}</span><b>${esc(d.title)}</b><span class="risk">${esc(RISK_NOTE[s.tool] || '')}</span></div>
+      ${s.why ? `<p class="why">${esc(s.why)}</p>` : ''}
+      ${d.rows.length ? `<dl class="kv">${d.rows.map(([k, v]) => `<dt>${esc(k)}</dt><dd>${esc(v)}</dd>`).join('')}</dl>` : ''}
+      ${d.body ? `<div class="mail">${esc(d.body)}</div>` : ''}
+      <textarea class="json" hidden aria-label="Exact details sent to ${esc(s.app)}" spellcheck="false"></textarea>
+      <p class="jerr" hidden></p>
+      <label class="always"><input type="checkbox"> Don’t ask again for “${esc(d.title)}” in this task</label>
+      <div class="arow"><button type="button" class="btn primary" data-a="ok">${ic('check')}Approve</button><button type="button" class="btn" data-a="edit">Edit</button><input class="reason" placeholder="Reason or note (optional)" aria-label="Reason or note"><button type="button" class="btn" data-a="no">Decline</button></div>
+    </div>`;
+    const card = slot.firstElementChild, ta = $('.json', card), why = $('.reason', card);
+    const handle = {};
+    const done = res => { r.pending.delete(handle); slot.innerHTML = ''; updatePending(); resolve(res); };
+    handle.cancel = () => done({ok: false, stopped: true});
+    handle.el = card;
+    r.pending.add(handle); updatePending();
+    card.addEventListener('click', ev => {
+      const b = ev.target.closest('[data-a]'); if (!b) return;
+      const a = b.dataset.a;
+      if (a === 'edit') { ta.hidden = !ta.hidden; if (!ta.hidden) { if (!ta.value) ta.value = JSON.stringify(s.input, null, 2); ta.focus(); } return; }
+      if (a === 'no') return done({ok: false, reason: why.value.trim()});
+      let args = s.input;
+      if (!ta.hidden && ta.value.trim()) {
+        try { args = JSON.parse(ta.value); if (!args || typeof args !== 'object' || Array.isArray(args)) throw 0; }
+        catch (e) { const j = $('.jerr', card); j.hidden = false; j.textContent = 'That isn’t valid JSON. Fix it, or close Edit to approve the original.'; return; }
+      }
+      done({ok: true, args, always: $('.always input', card).checked, note: why.value.trim()});
+    });
+    card.scrollIntoView({block: 'nearest', behavior: reduced() ? 'auto' : 'smooth'});
+  });
+}
+function askUser({question, options}) {
+  const r = run; if (!r) return Promise.reject(new Error('Task stopped.'));
+  const q = String(question || 'Can you clarify?');
+  const s = addStep(r, {kind: 'ask', app: 'You', tool: 'ask_user', risk: 'read', title: 'Asked you', sum: clip(q, 90), status: 'waiting'});
+  return new Promise(resolve => {
+    const slot = r.tv.slot(s.id);
+    const opts = Array.isArray(options) ? options.slice(0, 6).map(String) : [];
+    slot.innerHTML = `<div class="ask"><p class="q">${esc(q)}</p>${opts.length ? `<div class="opts">${opts.map((o, i) => `<button type="button" class="btn" data-o="${i}">${esc(o)}</button>`).join('')}</div>` : ''}<div class="arow"><input class="reason" placeholder="${opts.length ? 'Or type an answer' : 'Type your answer'}" aria-label="Your answer"><button type="button" class="btn primary" data-o="t">Send</button></div></div>`;
+    const card = slot.firstElementChild, box = $('input', card);
+    const handle = {el: card};
+    const done = ans => { r.pending.delete(handle); slot.innerHTML = ''; updatePending(); s.status = 'done'; s.out = clip(ans, 60); r.tv.step(s); resolve(`The user answered: ${ans}`); };
+    handle.cancel = () => { r.pending.delete(handle); slot.innerHTML = ''; updatePending(); resolve('No answer: the task was stopped.'); };
+    r.pending.add(handle); updatePending();
+    card.addEventListener('click', ev => { const b = ev.target.closest('[data-o]'); if (!b) return; if (b.dataset.o === 't') { if (box.value.trim()) done(box.value.trim()); else box.focus(); } else done(opts[+b.dataset.o]); });
+    box.addEventListener('keydown', ev => { if (ev.key === 'Enter' && box.value.trim()) { ev.preventDefault(); done(box.value.trim()); } });
+    card.scrollIntoView({block: 'nearest', behavior: reduced() ? 'auto' : 'smooth'});
+  });
+}
+function updatePending() {
+  const n = run ? run.pending.size : 0;
+  const pill = $('#pendingPill');
+  pill.hidden = !n; pill.textContent = n === 1 ? '1 waiting for you' : `${n} waiting for you`;
+  document.title = n ? `(${n}) Ensemble` : 'Ensemble';
+}
+function sampleErr(err) {
+  if (err?.code === 'not_granted') return 'This page isn’t allowed to use Claude for you. Allow it when Claude asks, then try again.';
+  if (err?.code === 'rate_limited') return 'Claude is busy right now. Wait a moment, then try again.';
+  return err?.message ? String(err.message) : 'Something went wrong. Try again.';
+}
+async function startRun(text, label) {
+  text = String(text || '').trim();
+  if (!text || run) return;
+  const sample = await use('sample');
+  if (!sample) { toast('The agent can’t reach Claude in this view. Open the page in Claude, signed in.'); return; }
+  if (!state.thread) {
+    const th = {id: rid('t'), title: clip((label || text).replace(/\s+/g, ' '), 60), created: Date.now(), updated: Date.now(), messages: []};
+    state.threads.push(th); state.thread = th;
+  }
+  const th = state.thread;
+  const u = {role: 'user', text, label: label || '', at: Date.now()};
+  const t = {role: 'assistant', text: '', at: Date.now(), status: 'running', plan: [], steps: []};
+  th.messages.push(u, t); th.updated = Date.now();
+  if (input.value.trim() === text) { input.value = ''; autosize(); }
+  run = {th, t, tv: null, ctrl: new AbortController(), allow: new Set(), count: 0, pending: new Set(), started: Date.now()};
+  const r = run;
+  openChat();
+  const tv = renderTurn(t, true);
+  r.tv = tv;
+  const tick = setInterval(() => tv.head(), 1000);
+  setBusy(true); renderThreads(); saveThread(th);
+  try {
+    const res = await sample(buildMessages(th), {
+      tools: buildTools(), signal: r.ctrl.signal, modelTier: settings.tier, cache: false,
+      onText: ({text: full}) => { if (run === r) { t.text = full; tv.answer(); } },
+    });
+    t.text = res?.text ?? t.text; t.status = 'done';
+    if (res?.truncated) t.note = 'The answer was cut off. Ask Ensemble to continue.';
+  } catch (err) {
+    if (r.ctrl.signal.aborted) t.status = 'stopped';
+    else { t.status = 'error'; t.error = sampleErr(err); }
+    if (err?.text && !t.text) t.text = err.text;
+  }
+  clearInterval(tick);
+  run = null;
+  for (const p of [...r.pending]) p.cancel();
+  for (const s of t.steps) if (s.status === 'running' || s.status === 'waiting') s.status = 'stopped';
+  t.ms = Date.now() - r.started;
+  tv.finish(); setBusy(false); updatePending();
+  th.updated = Date.now(); saveThread(th); renderThreads();
+}
+function stopRun() { if (run) run.ctrl.abort(); }
+
+/* ---------- memory and activity ---------- */
+async function addMemory(text, src) {
+  const m = {id: rid('m'), text: String(text).slice(0, 500), src, at: Date.now()};
+  state.memory.unshift(m); sPut('memory', m.id, m); renderMemory(); return m;
+}
+function removeMemory(id) { state.memory = state.memory.filter(m => m.id !== id); sDel('memory', id); renderMemory(); }
+function addLedger(r, s, p) {
+  const e = {id: rid('a'), at: Date.now(), app: s.app, tool: s.tool, title: s.title, why: s.why || '', sum: s.sum || '', link: s.link || '', inp: clip(s.input, 1500), res: clip(p, 1500), thread: r.th.id, mode: s.approved ? 'approved' : 'auto'};
+  state.ledger.unshift(e); sPut('ledger', e.id, e); renderActivity();
+}
+function packMsg(m) {
+  if (m.role === 'user') return {role: 'user', text: String(m.text).slice(0, 20000), label: m.label || '', at: m.at};
+  return {role: 'assistant', text: String(m.text || '').slice(0, 40000), at: m.at, status: m.status, error: m.error || '', note: m.note || '', ms: m.ms || 0, plan: m.plan || [],
+    steps: (m.steps || []).map(s => ({id: s.id, kind: s.kind, app: s.app, tool: s.tool, risk: s.risk, title: s.title, sum: clip(s.sum || '', 200), why: s.why || '', status: s.status, out: s.out || '', err: s.err || '', link: s.link || '', ms: s.ms || 0, inp: clip(s.inp || '', 700), res: clip(s.res || '', 700)}))};
+}
+function saveThread(th) {
+  const body = {title: th.title, created: th.created, updated: th.updated, messages: th.messages.map(packMsg)};
+  let size = JSON.stringify(body).length;
+  while (size > 200000 && body.messages.length > 2) { body.messages.splice(0, 2); size = JSON.stringify(body).length; }
+  return sPut('threads', th.id, body);
+}
+
+/* ---------- markdown, safely: everything is escaped first ---------- */
+function inl(s) {
+  let h = esc(s);
+  const codes = [];
+  h = h.replace(/`([^`]+)`/g, (_, c) => { codes.push(c); return `\u0000${codes.length - 1}\u0000`; });
+  h = h.replace(/\[([^\]]+)\]\((https:\/\/[^\s)]+)\)/g, (_, t, u) => `<a href="${u}" target="_blank" rel="noopener">${t}</a>`);
+  h = h.replace(/(^|[\s(])(https:\/\/[^\s<)]+)/g, (_, p, u) => `${p}<a href="${u}" target="_blank" rel="noopener">${u.length > 50 ? u.slice(0, 47) + '…' : u}</a>`);
+  h = h.replace(/\*\*([^*]+)\*\*/g, '<strong>$1</strong>').replace(/(^|[^*\w])\*([^*\n]+)\*(?!\w)/g, '$1<em>$2</em>');
+  return h.replace(/\u0000(\d+)\u0000/g, (_, n) => `<code>${codes[+n]}</code>`);
+}
+function md(src) {
+  const lines = String(src || '').replace(/\r/g, '').split('\n');
+  let out = '', list = null, para = [], i = 0;
+  const flush = () => { if (para.length) { out += `<p>${inl(para.join(' '))}</p>`; para = []; } };
+  const close = () => { if (list) { out += `</${list}>`; list = null; } };
+  const row = r => r.trim().replace(/^\|/, '').replace(/\|$/, '').split('|').map(c => c.trim());
+  while (i < lines.length) {
+    const L = lines[i]; let m;
+    if (/^\s*```/.test(L)) { flush(); close(); const buf = []; i++; while (i < lines.length && !/^\s*```/.test(lines[i])) buf.push(lines[i++]); i++; out += `<pre><code>${esc(buf.join('\n'))}</code></pre>`; continue; }
+    if (/^\s*\|.*\|\s*$/.test(L) && i + 1 < lines.length && /^\s*\|?\s*:?-{2,}/.test(lines[i + 1])) {
+      flush(); close(); const head = row(L); i += 2; const body = [];
+      while (i < lines.length && /^\s*\|.*\|\s*$/.test(lines[i])) body.push(row(lines[i++]));
+      out += `<div class="tw"><table><thead><tr>${head.map(c => `<th>${inl(c)}</th>`).join('')}</tr></thead><tbody>${body.map(r => `<tr>${r.map(c => `<td>${inl(c)}</td>`).join('')}</tr>`).join('')}</tbody></table></div>`;
+      continue;
+    }
+    if ((m = L.match(/^(#{1,6})\s+(.*)$/))) { flush(); close(); const h = m[1].length <= 2 ? 3 : 4; out += `<h${h}>${inl(m[2])}</h${h}>`; i++; continue; }
+    if ((m = L.match(/^\s*[-*•]\s+(.*)$/))) { flush(); if (list !== 'ul') { close(); out += '<ul>'; list = 'ul'; } out += `<li>${inl(m[1])}</li>`; i++; continue; }
+    if ((m = L.match(/^\s*\d+[.)]\s+(.*)$/))) { flush(); if (list !== 'ol') { close(); out += '<ol>'; list = 'ol'; } out += `<li>${inl(m[1])}</li>`; i++; continue; }
+    if (/^\s*(-{3,}|\*{3,})\s*$/.test(L)) { flush(); close(); out += '<hr>'; i++; continue; }
+    if (!L.trim()) { flush(); close(); i++; continue; }
+    if (list && /^\s{2,}\S/.test(L)) { out = out.replace(/<\/li>$/, ' ' + inl(L.trim()) + '</li>'); i++; continue; }
+    close(); para.push(L.trim()); i++;
+  }
+  flush(); close();
+  return out;
+}
+const plain = s => String(s || '').replace(/```[\s\S]*?```/g, ' ').replace(/\[([^\]]+)\]\([^)]+\)/g, '$1').replace(/https:\/\/\S+/g, '').replace(/[#*_`|>]/g, '').replace(/\n{2,}/g, '\n').trim();
+
+/* ---------- rendering: conversation ---------- */
+const msgs = $('#msgs');
+function stick() { const m = $('#main'); if (state.view === 'chat' && m.scrollHeight - m.scrollTop - m.clientHeight < 220) m.scrollTop = m.scrollHeight; }
+function fmtDur(s) { return s < 60 ? `${s}s` : `${Math.floor(s / 60)}m ${s % 60}s`; }
+function renderUser(m) {
+  const el = document.createElement('div'); el.className = 'u';
+  el.innerHTML = m.label ? `<b>${esc(m.label)}</b><span class="pr">${esc(m.text)}</span>` : esc(m.text);
+  msgs.appendChild(el);
+}
+function renderTurn(t, live) {
+  if (!live && t.status === 'running') t.status = 'stopped';
+  const el = document.createElement('div'); el.className = 'a';
+  el.innerHTML = `<div class="plan" hidden><h4>Plan</h4><ol></ol></div><details class="trace" hidden ${live ? 'open' : ''}><summary></summary><ol class="steps"></ol></details><div class="md"></div><p class="err" hidden></p><div class="tfoot" hidden></div>`;
+  msgs.appendChild(el);
+  const lis = new Map();
+  const v = {
+    el,
+    plan() {
+      const box = $('.plan', el); box.hidden = !t.plan.length;
+      $('ol', box).innerHTML = t.plan.map(p => `<li class="${esc(p.status)}"><span class="pdot">${p.status === 'done' ? ic('check') : ''}</span><span class="t">${esc(p.text)}</span></li>`).join('');
+    },
+    head() {
+      const n = t.steps.length, ch = t.steps.filter(s => s.risk && s.risk !== 'read' && s.status === 'done').length;
+      const secs = Math.round((t.status === 'running' ? Date.now() - t.at : (t.ms || 0)) / 1000);
+      $('summary', el).innerHTML = `${t.status === 'running' ? '<span class="spin"></span>' : ic('chev', 'chev')}<span>${t.status === 'running' ? 'Working' : 'Worked'}${secs ? ' for ' + fmtDur(secs) : ''} · ${n} ${n === 1 ? 'step' : 'steps'}${ch ? ` · ${ch} ${ch === 1 ? 'change' : 'changes'}` : ''}</span>`;
+    },
+    slot(id) { return $('.slot', lis.get(id)); },
+    step(s) {
+      const tr = $('.trace', el); tr.hidden = false;
+      let li = lis.get(s.id);
+      if (!li) { li = document.createElement('li'); li.innerHTML = '<div class="srow"></div><div class="sbody" hidden></div><div class="slot"></div>'; $('.steps', el).appendChild(li); lis.set(s.id, li); }
+      li.className = 'step ' + (s.status || '');
+      let st = '';
+      if (s.status === 'running') st = '<span class="spin" aria-label="Running"></span>';
+      else if (s.status === 'waiting') st = '<span class="needs">Needs you</span>';
+      else if (s.status === 'done') st = `${esc(s.out || '')}${ic('check')}`;
+      else if (s.status === 'declined') st = 'Declined';
+      else if (s.status === 'error') st = 'Failed';
+      else if (s.status === 'stopped') st = 'Stopped';
+      $('.srow', li).innerHTML = `<span class="tag">${esc(s.app || '')}</span><span class="lbl">${esc(s.title || nice(s.tool))}</span><span class="sum">${esc(s.sum || '')}</span><span class="st">${st}</span>`;
+      $('.sbody', li).innerHTML = `${s.why ? `<p><b>Why:</b> ${esc(s.why)}</p>` : ''}${s.err ? `<p class="bad">${esc(s.err)}</p>` : ''}${s.inp ? `<p class="k">Sent</p><pre>${esc(s.inp)}</pre>` : ''}${s.res ? `<p class="k">Got back</p><pre>${esc(s.res)}</pre>` : ''}${safeUrl(s.link) ? `<p><a href="${esc(s.link)}" target="_blank" rel="noopener">Open in ${esc(s.server || s.app)}</a></p>` : ''}${!s.why && !s.err && !s.inp && !s.res ? `<p>${esc(s.sum || '')}</p>` : ''}`;
+      v.head();
+      if (t.status === 'running') stick();
+    },
+    answer() {
+      const box = $('.md', el);
+      if (t.text) box.innerHTML = md(t.text);
+      else box.innerHTML = t.status === 'running' ? '<p class="thinking">Thinking…</p>' : '';
+      if (t.status === 'running') stick();
+    },
+    finish() {
+      v.head(); v.plan(); v.answer();
+      for (const s of t.steps) v.step(s);
+      const e = $('.err', el);
+      if (t.status === 'error') { e.hidden = false; e.className = 'err'; e.textContent = t.error || 'Something went wrong.'; }
+      else if (t.status === 'stopped') { e.hidden = false; e.className = 'err soft'; e.textContent = 'Stopped. Anything already approved stays done; see Activity.'; }
+      else if (t.note) { e.hidden = false; e.className = 'err soft'; e.textContent = t.note; }
+      const foot = $('.tfoot', el);
+      if (t.text) {
+        foot.hidden = false;
+        foot.innerHTML = `${caps.tts ? `<button type="button" class="btn sm" data-f="speak">${ic('spk')}Read aloud</button>` : ''}<button type="button" class="btn sm" data-f="copy">${ic('copy')}Copy</button><button type="button" class="btn sm" data-f="save">${ic('save')}Save as routine</button>`;
+      }
+      if (t.text && t.steps.length) $('.trace', el).open = false;
+    },
+  };
+  el.addEventListener('click', ev => {
+    const row = ev.target.closest('.srow');
+    if (row && el.contains(row)) { const b = row.nextElementSibling; b.hidden = !b.hidden; return; }
+    const f = ev.target.closest('[data-f]'); if (!f) return;
+    if (f.dataset.f === 'copy') { navigator.clipboard?.writeText(t.text).then(() => toast('Copied.'), () => toast('Copying isn’t allowed here.')); }
+    if (f.dataset.f === 'speak') speak(t.text, f);
+    if (f.dataset.f === 'save') {
+      const th = state.thread; const i = th ? th.messages.indexOf(t) : -1; const u = i > 0 ? th.messages[i - 1] : null;
+      $('#nrName').value = u?.label || ''; $('#nrPrompt').value = u?.text || ''; location.hash = '#routines';
+      setTimeout(() => $('#nrName').focus(), 50);
+    }
+  });
+  if (live) { v.head(); v.answer(); } else v.finish();
+  return v;
+}
+let speaking = null;
+function speak(text, btn) {
+  const t = caps.tts; if (!t) return;
+  if (speaking === btn) { t.stop(); return; }
+  $$('.tfoot .on').forEach(b => b.classList.remove('on'));
+  speaking = btn; btn.classList.add('on');
+  t.speak(plain(text).slice(0, 2000), settings.voice ? {voice: settings.voice} : undefined)
+    .catch(err => { if (err?.code === 'busy') toast('Stop dictating first.'); else if (err?.code === 'rate_limited') toast('Reading aloud is busy. Try again in a moment.'); })
+    .finally(() => { btn.classList.remove('on'); if (speaking === btn) speaking = null; });
+}
+function renderChat() {
+  msgs.innerHTML = '';
+  const th = state.thread; if (!th) return;
+  for (const m of th.messages) {
+    if (m.role === 'user') renderUser(m);
+    else if (run && run.t === m) { if (run.tv) msgs.appendChild(run.tv.el); }
+    else renderTurn(m, false);
+  }
+}
+
+/* ---------- rendering: navigation and panels ---------- */
+const VIEWS = ['home', 'chat', 'routines', 'memory', 'activity', 'apps'];
+const composer = $('#composer'), input = $('#input'), sendBtn = $('#sendBtn'), micBtn = $('#micBtn');
+function show(v) {
+  state.view = v;
+  for (const name of VIEWS) $('#v-' + name).hidden = name !== v;
+  if (v === 'home') $('#homeSlot').appendChild(composer);
+  if (v === 'chat') $('#dock').appendChild(composer);
+  $$('.nav a').forEach(a => { if (a.dataset.nav === v) a.setAttribute('aria-current', 'page'); else a.removeAttribute('aria-current'); });
+  $('#crumb').textContent = v === 'chat' ? (state.thread?.title || '') : '';
+  document.body.classList.remove('nav-open');
+  renderThreads();
+  if (v === 'routines' && ccrOK() && state.triggers === null && state.appStatus[CCR]?.authStatus === 'connected') loadTriggers();
+}
+function route() {
+  const h = location.hash.slice(1);
+  if (['routines', 'memory', 'activity', 'apps'].includes(h)) show(h);
+  else show(state.thread ? 'chat' : 'home');
+  $('#main').scrollTop = state.view === 'chat' ? $('#main').scrollHeight : 0;
+}
+function openChat() {
+  renderChat();
+  if (location.hash.length > 1) location.hash = ''; else route();
+  requestAnimationFrame(() => { $('#main').scrollTop = $('#main').scrollHeight; });
+}
+function openThread(id) { if (run && run.th.id !== id) { toast('Finish or stop the current task first.'); return; } state.thread = state.threads.find(t => t.id === id) || null; openChat(); }
+function newTask() { if (run) { toast('Finish or stop the current task first.'); return; } state.thread = null; if (location.hash.length > 1) location.hash = ''; else route(); input.focus(); }
+function rel(ts) {
+  const s = (Date.now() - ts) / 1000;
+  if (s < 60) return 'now'; if (s < 3600) return Math.floor(s / 60) + 'm ago'; if (s < 86400) return Math.floor(s / 3600) + 'h ago';
+  const d = new Date(ts);
+  return s < 6 * 86400 ? d.toLocaleDateString([], {weekday: 'short'}) : d.toLocaleDateString([], {month: 'short', day: 'numeric'});
+}
+function renderThreads() {
+  const list = [...state.threads].sort((a, b) => (b.updated || 0) - (a.updated || 0)).slice(0, 50);
+  $('#threadList').innerHTML = list.length ? list.map(t => `<li><button type="button" class="t ${state.view === 'chat' && state.thread?.id === t.id ? 'on' : ''}" data-id="${esc(t.id)}"><span>${esc(t.title || 'Untitled')}</span><small>${esc(rel(t.updated || t.created || Date.now()))}${run && run.th.id === t.id ? ' · working' : ''}</small></button><button type="button" class="icon del" data-del="${esc(t.id)}" aria-label="Delete task">${ic('x')}</button></li>`).join('') : '<li class="empty">Your tasks will appear here.</li>';
+}
+function renderChips() {
+  $('#appChips').innerHTML = APPS.map(a => { const s = appState(a); const off = settings.off.includes(a.key); return `<span class="chip ${off ? '' : s.cls}" title="${esc(s.fix || '')}"><span class="dot"></span>${esc(a.tag)}${off ? ' · off' : s.cls === 'warn' ? ' · ' + esc(s.text.toLowerCase()) : ''}</span>`; }).join('');
+}
+const TAG = Object.fromEntries(APPS.map(a => [a.key, a.tag]));
+function rcard(r) {
+  return `<article class="rcard"><h3>${esc(r.title)}</h3><p>${esc(r.desc || clip(r.prompt, 150))}</p><div class="tags">${(r.apps || []).map(k => `<span class="tag">${esc(TAG[k] || k)}</span>`).join('')}</div><div class="rbtns"><button type="button" class="btn primary sm" data-run="${esc(r.id)}">${ic('play')}${r.fill ? 'Start' : 'Run'}</button>${ccrOK() && !r.fill ? `<button type="button" class="btn ghost sm" data-sched="${esc(r.id)}">${ic('clock')}Schedule</button>` : ''}${r.custom ? `<button type="button" class="icon" data-rdel="${esc(r.id)}" aria-label="Delete ${esc(r.title)}">${ic('trash')}</button>` : ''}</div></article>`;
+}
+const allRoutines = () => BUILTIN.concat(state.routines.map(r => ({...r, custom: true})));
+function renderRoutines() {
+  $('#homeRoutines').innerHTML = BUILTIN.slice(0, 6).map(rcard).join('');
+  $('#allRoutines').innerHTML = allRoutines().map(rcard).join('');
+  if (!$('#nrApps').children.length) $('#nrApps').innerHTML = APPS.map(a => `<label><input type="checkbox" value="${a.key}"> ${esc(a.tag)}</label>`).join('');
+  renderTriggers();
+}
+function cronHuman(expr) {
+  const m = /^(?:CRON_TZ=(\S+)\s+)?(\d+)\s+(\d+)\s+\*\s+\*\s+(\S+)$/.exec(String(expr || ''));
+  if (!m) return String(expr || '');
+  const d = new Date(); d.setHours(+m[3], +m[2], 0, 0);
+  return `${({'1-5': 'Weekdays', '*': 'Every day', '1': 'Mondays', '5': 'Fridays'})[m[4]] || 'Days ' + m[4]} at ${d.toLocaleTimeString([], {hour: 'numeric', minute: '2-digit'})}`;
+}
+function renderTriggers() {
+  const note = $('#trigNote'), ul = $('#trigList');
+  if (!ccrOK()) { note.textContent = caps.mcp ? 'Background runs need the Claude Code connector for this page. Without it, routines still run here on one click.' : 'Background runs need connectors, which aren’t available in this view.'; ul.innerHTML = ''; return; }
+  if (state.trigErr) { note.textContent = state.trigErr; ul.innerHTML = ''; return; }
+  if (state.triggers === null) { note.innerHTML = `Use Schedule on a routine to run it in the background. <button type="button" class="btn ghost sm" id="trigLoad" style="margin-left:6px">Show scheduled</button>`; ul.innerHTML = ''; return; }
+  note.textContent = state.triggers.length ? 'Each run starts a fresh Claude cloud session; results also appear at claude.ai/code.' : 'Nothing scheduled yet. Use Schedule on a routine above.';
+  ul.innerHTML = state.triggers.map(x => {
+    const id = x.id || x.trigger_id || '';
+    const next = x.next_run_at ? new Date(x.next_run_at) : null;
+    const last = x.last_run?.status ? `Last run: ${String(x.last_run.status).toLowerCase()}` : 'Not run yet';
+    return `<li class="trig"><div class="main"><b>${esc(String(x.name || '').replace(/^Ensemble: /, ''))}</b><small>${esc(cronHuman(x.cron_expression))}${x.enabled === false ? ' · paused' : ''}${next && !isNaN(next) ? ' · next ' + esc(next.toLocaleString([], {weekday: 'short', hour: 'numeric', minute: '2-digit'})) : ''} · ${esc(last)}</small></div><button type="button" class="btn ghost sm" data-fire="${esc(id)}">${ic('play')}Run now</button><button type="button" class="icon" data-tdel="${esc(id)}" aria-label="Delete schedule">${ic('trash')}</button></li>`;
+  }).join('');
+}
+function renderMemory() {
+  $('#memList').innerHTML = state.memory.length ? state.memory.map(m => `<li data-id="${esc(m.id)}"><div class="main"><input class="minput" value="${esc(m.text)}" maxlength="500" aria-label="Memory"><small>${m.src === 'agent' ? 'Learned by Ensemble' : 'Added by you'} · ${esc(new Date(m.at || Date.now()).toLocaleDateString([], {month: 'short', day: 'numeric', year: 'numeric'}))}</small></div><button type="button" class="icon" data-mdel="${esc(m.id)}" aria-label="Delete memory">${ic('trash')}</button></li>`).join('') : '<li class="empty">Nothing yet. Add a preference above, or let Ensemble learn as you work.</li>';
+}
+function renderActivity() {
+  const tags = ['All', ...APPS.map(a => a.tag)];
+  $('#actFilters').innerHTML = tags.map(t => `<button type="button" class="fbtn" data-af="${esc(t)}" aria-pressed="${state.actFilter === t}">${esc(t)}</button>`).join('');
+  const rows = state.ledger.filter(e => state.actFilter === 'All' || e.app === state.actFilter);
+  $('#actList').innerHTML = rows.length ? rows.map(e => {
+    const d = new Date(e.at);
+    return `<li><span class="when">${esc(d.toLocaleDateString([], {month: 'short', day: 'numeric'}))}<br>${esc(d.toLocaleTimeString([], {hour: 'numeric', minute: '2-digit'}))}</span><div class="main"><div><span class="tag">${esc(e.app)}</span> <b>${esc(e.title)}</b>${e.sum ? ' · ' + esc(e.sum) : ''}</div>${e.why ? `<small>${esc(e.why)}</small>` : ''}<small>${e.mode === 'approved' ? 'You approved this' : 'Allowed by your settings'}${e.undone ? ' · undo requested' : ''}${!UNDO[e.tool] ? ' · can’t be undone here' : ''}</small></div>${safeUrl(e.link) ? `<a class="icon" href="${esc(e.link)}" target="_blank" rel="noopener" aria-label="Open">${ic('ext')}</a>` : ''}${UNDO[e.tool] && !e.undone ? `<button type="button" class="btn ghost sm" data-undo="${esc(e.id)}">${ic('undo')}Undo</button>` : ''}</li>`;
+  }).join('') : '<li class="empty">No changes yet. Everything Ensemble sends, books or edits will be listed here.</li>';
+}
+const MODES = [
+  ['changes', 'Ask before changes', 'Reads mail, calendar and files on its own. Asks before it drafts, sends, books, edits or deletes anything. Recommended.'],
+  ['send', 'Ask before sending', 'Also drafts, labels, archives and creates files on its own. Asks before anything other people will see, and before trashing.'],
+  ['all', 'Ask before every step', 'Pauses before each app call, even reads. Slowest, most control.'],
+];
+const TIERS = [['quick', 'Fast', 'Quick lookups and simple drafts.'], ['default', 'Balanced', 'Most tasks. Good speed and judgment.'], ['complex', 'Deep', 'Long, multi-app tasks that need careful reasoning.']];
+function renderAppsPanel() {
+  $('#modes').innerHTML = MODES.map(([v, t, d]) => `<label class="mode"><input type="radio" name="mode" value="${v}" ${settings.mode === v ? 'checked' : ''}><b>${t}</b><span>${d}</span></label>`).join('');
+  $('#tiers').innerHTML = TIERS.map(([v, t, d]) => `<label class="mode"><input type="radio" name="tier" value="${v}" ${settings.tier === v ? 'checked' : ''}><b>${t}</b><span>${d}</span></label>`).join('');
+  $('#appsList').innerHTML = APPS.map(a => {
+    const s = appState(a), on = !settings.off.includes(a.key);
+    return `<article class="appcard"><div class="ah"><b>${esc(a.server)}</b><span class="chip ${s.cls}"><span class="dot"></span>${esc(s.text)}</span><label class="swl"><input type="checkbox" class="sw" data-app="${a.key}" ${on ? 'checked' : ''} aria-label="Let Ensemble use ${esc(a.server)}"></label></div>${s.fix ? `<p class="note">${esc(s.fix)}</p>` : ''}<div class="tl">${a.tools.map(([n, risk]) => { const asks = needsApproval(risk, n, null); return `<span class="tt ${asks ? 'asks' : ''}">${esc(READ_LBL[n] || WRITE_LBL[n] || nice(n))}${asks ? ' · asks' : ''}</span>`; }).join('')}</div></article>`;
+  }).join('');
+}
+function applySettingsUI() {
+  $('#modeSel').value = settings.mode; $('#tierSel').value = settings.tier;
+  $('#budget').value = settings.budget; $('#autoMem').checked = !!settings.autoMemory; $('#voiceSel').value = settings.voice || '';
+  renderAppsPanel(); renderChips();
+}
+function setSetting(k, v) { settings[k] = v; applySettingsUI(); saveSettings(); }
+
+/* ---------- background schedules (Claude Code connector) ---------- */
+async function loadTriggers() {
+  try {
+    const r = await caps.mcp.callTool(CCR, 'list_triggers', {limit: 100});
+    state.triggers = arrIn(payloadOf(r), ['triggers', 'items', 'data']).filter(x => String(x?.name || '').startsWith('Ensemble: '));
+    state.trigErr = '';
+  } catch (err) { state.trigErr = mcpErrText(err, 'Claude Code'); }
+  renderTriggers();
+}
+let schedFor = null;
+const schedDlg = $('#schedDlg');
+const showSchedErr = m => { const e = $('#schedErr'); e.hidden = !m; e.textContent = m || ''; };
+async function openSchedule(r) {
+  schedFor = r; $('#schedName').textContent = r.title; showSchedErr(''); $('#schedGo').disabled = false;
+  $('#schedDrafts').checked = /draft/i.test(r.prompt);
+  schedDlg.showModal();
+  const sel = $('#schedEnv'); sel.innerHTML = '<option value="">Loading…</option>';
+  try {
+    const res = await caps.mcp.callTool(CCR, 'list_environments', {limit: 50});
+    const envs = arrIn(payloadOf(res), ['environments', 'items', 'data']).map(x => ({id: x.environment_id || x.id, name: x.name || x.environment_id || x.id, kind: x.kind || ''})).filter(x => x.id);
+    sel.innerHTML = envs.length ? envs.map(e => `<option value="${esc(e.id)}">${esc(e.name)}${e.kind ? ' (' + esc(e.kind) + ')' : ''}</option>`).join('') : '<option value="">No cloud environment found</option>';
+    if (!envs.length) showSchedErr('Create a cloud environment at claude.ai/code first, then try again.');
+  } catch (err) { sel.innerHTML = '<option value="">Couldn’t load</option>'; showSchedErr(mcpErrText(err, 'Claude Code')); }
+}
+function bgPrompt(r, drafts) {
+  const apps = (r.apps || []).map(k => APP[k]?.server).filter(Boolean).join(', ');
+  return `This is a scheduled routine the user set up in Ensemble: "${r.title}".\n\n${r.prompt}\n\nRules for this unattended run: use the connected apps (${apps}) to get real data and never invent anything. ${drafts ? 'You may create Gmail drafts, but never send, delete, RSVP, or change events or files.' : 'Read only: never send, draft, delete, label, RSVP, or change anything.'} Use today's date at the time of the run. Finish with a short, skimmable summary as your final message, with https links where the tools give them.`;
+}
+async function createSchedule() {
+  const r = schedFor; if (!r) return;
+  const env = $('#schedEnv').value;
+  if (!env) return showSchedErr('Pick a cloud environment first.');
+  const [hh, mm] = ($('#schedTime').value || '07:40').split(':').map(Number);
+  const input = {name: `Ensemble: ${r.title}`, prompt: bgPrompt(r, $('#schedDrafts').checked), cron_expression: `CRON_TZ=${TZ} ${mm || 0} ${hh || 0} * * ${$('#schedRepeat').value}`, create_new_session_on_fire: true, environment_id: env, initiation: 'human_request', connectors: (r.apps || []).map(k => APP[k]?.server).filter(Boolean), notifications: {push: $('#schedPush').checked}};
+  try { const d = await caps.mcp.describeTool(CCR, 'create_trigger'); const props = d?.inputSchema?.properties; if (props) for (const k of Object.keys(input)) if (!(k in props)) delete input[k]; } catch (e) {}
+  $('#schedGo').disabled = true; showSchedErr('');
+  try {
+    await caps.mcp.callTool(CCR, 'create_trigger', input);
+    schedDlg.close(); toast(`Scheduled “${r.title}”: ${cronHuman(input.cron_expression || '')}.`);
+    loadTriggers();
+  } catch (err) {
+    showSchedErr(mcpErrText(err, 'Claude Code') + (err?.code === 'tool_error' && err.message ? ' ' + clip(String(err.message), 300) : ''));
+  } finally { $('#schedGo').disabled = false; }
+}
+
+/* ---------- dialogs and toasts ---------- */
+let toastTimer = 0;
+function toast(m) { const t = $('#toast'); t.textContent = m; t.hidden = false; clearTimeout(toastTimer); toastTimer = setTimeout(() => { t.hidden = true; }, 4200); }
+function confirmBox(text, ok = 'OK') {
+  const dlg = $('#confirmDlg'); $('#confirmText').textContent = text; $('#confirmYes').textContent = ok;
+  return new Promise(res => {
+    const end = v => { dlg.close(); $('#confirmYes').onclick = $('#confirmNo').onclick = null; res(v); };
+    $('#confirmYes').onclick = () => end(true); $('#confirmNo').onclick = () => end(false);
+    dlg.oncancel = () => end(false);
+    dlg.showModal();
+  });
+}
+
+/* ---------- composer ---------- */
+function autosize() { input.style.height = 'auto'; input.style.height = Math.min(input.scrollHeight, 240) + 'px'; }
+function setBusy(b) {
+  sendBtn.classList.toggle('stop', b);
+  sendBtn.innerHTML = ic(b ? 'stop' : 'up');
+  sendBtn.setAttribute('aria-label', b ? 'Stop' : 'Start task');
+  input.placeholder = b ? 'Working… you can type your next message' : 'Ask Ensemble to do something…';
+}
+input.addEventListener('input', autosize);
+input.addEventListener('keydown', ev => { if (ev.key === 'Enter' && !ev.shiftKey && !ev.isComposing) { ev.preventDefault(); if (!run) startRun(input.value); } });
+composer.addEventListener('submit', ev => { ev.preventDefault(); if (!run) startRun(input.value); });
+sendBtn.addEventListener('click', () => { if (run) stopRun(); else startRun(input.value); });
+$('#modeSel').addEventListener('change', e => setSetting('mode', e.target.value));
+$('#tierSel').addEventListener('change', e => setSetting('tier', e.target.value));
+let dictating = false, dictBase = '';
+micBtn.addEventListener('click', () => {
+  const d = caps.dictation; if (!d) return;
+  if (dictating) { d.stop().catch(() => {}); return; }
+  dictBase = input.value ? input.value.replace(/\s*$/, ' ') : '';
+  d.start().catch(err => { if (err?.code === 'not_granted') { micBtn.hidden = true; toast('Dictation is off for this page.'); } });
+});
+
+/* ---------- events ---------- */
+$('#newBtn').addEventListener('click', newTask);
+$('#brand').addEventListener('click', ev => { ev.preventDefault(); newTask(); });
+$$('.nav a[data-nav=home]').forEach(a => a.addEventListener('click', ev => { ev.preventDefault(); newTask(); }));
+$('#menuBtn').addEventListener('click', () => document.body.classList.toggle('nav-open'));
+document.addEventListener('keydown', ev => { if (ev.key === 'Escape') document.body.classList.remove('nav-open'); });
+$('#pendingPill').addEventListener('click', () => { const first = run && [...run.pending][0]; if (state.view !== 'chat') openChat(); if (first) setTimeout(() => first.el.scrollIntoView({block: 'center', behavior: reduced() ? 'auto' : 'smooth'}), 30); });
+$('#threadList').addEventListener('click', async ev => {
+  const del = ev.target.closest('[data-del]');
+  if (del) {
+    const id = del.dataset.del; if (run && run.th.id === id) { toast('Stop this task before deleting it.'); return; }
+    if (!(await confirmBox('Delete this task and its conversation? Changes it made in your apps stay.', 'Delete'))) return;
+    state.threads = state.threads.filter(t => t.id !== id); sDel('threads', id);
+    if (state.thread?.id === id) { state.thread = null; route(); } else renderThreads();
+    return;
+  }
+  const t = ev.target.closest('[data-id]'); if (t) openThread(t.dataset.id);
+});
+document.addEventListener('click', async ev => {
+  const runB = ev.target.closest('[data-run]');
+  if (runB) {
+    const r = allRoutines().find(x => x.id === runB.dataset.run); if (!r) return;
+    if (run) { toast('Finish or stop the current task first.'); return; }
+    if (r.fill) { state.thread = null; if (location.hash.length > 1) location.hash = ''; else route(); input.value = r.prompt; autosize(); input.focus(); input.setSelectionRange(input.value.length, input.value.length); return; }
+    state.thread = null; startRun(r.prompt, r.title); return;
+  }
+  const sch = ev.target.closest('[data-sched]');
+  if (sch) { const r = allRoutines().find(x => x.id === sch.dataset.sched); if (r) openSchedule(r); return; }
+  const rdel = ev.target.closest('[data-rdel]');
+  if (rdel) { if (!(await confirmBox('Delete this routine?', 'Delete'))) return; state.routines = state.routines.filter(r => r.id !== rdel.dataset.rdel); sDel('routines', rdel.dataset.rdel); renderRoutines(); return; }
+  if (ev.target.closest('#trigLoad')) { $('#trigNote').textContent = 'Loading…'; loadTriggers(); return; }
+  const fire = ev.target.closest('[data-fire]');
+  if (fire) { try { await caps.mcp.callTool(CCR, 'fire_trigger', {trigger_id: fire.dataset.fire}); toast('Started. The summary will arrive as a notification and at claude.ai/code.'); } catch (err) { toast(mcpErrText(err, 'Claude Code')); } return; }
+  const tdel = ev.target.closest('[data-tdel]');
+  if (tdel) { if (!(await confirmBox('Stop this routine from running in the background?', 'Delete schedule'))) return; try { await caps.mcp.callTool(CCR, 'delete_trigger', {trigger_id: tdel.dataset.tdel}); toast('Schedule deleted.'); loadTriggers(); } catch (err) { toast(mcpErrText(err, 'Claude Code')); } return; }
+  const md_ = ev.target.closest('[data-mdel]');
+  if (md_) { removeMemory(md_.dataset.mdel); return; }
+  const af = ev.target.closest('[data-af]');
+  if (af) { state.actFilter = af.dataset.af; renderActivity(); return; }
+  const undo = ev.target.closest('[data-undo]');
+  if (undo) {
+    const e = state.ledger.find(x => x.id === undo.dataset.undo); if (!e) return;
+    if (run) { toast('Finish or stop the current task first.'); return; }
+    e.undone = true; sPut('ledger', e.id, e); renderActivity();
+    state.thread = state.threads.find(t => t.id === e.thread) || null;
+    startRun(`Undo this earlier action: ${e.title} in ${e.app}${e.sum ? ' (' + e.sum + ')' : ''}.\nWhat was sent: ${e.inp}\nWhat came back: ${e.res}\nPlease ${UNDO[e.tool]}. Use the matching reverse action and don’t change anything else.`, `Undo: ${e.title}`);
+  }
+});
+$('#memAdd').addEventListener('submit', ev => { ev.preventDefault(); const v = $('#memInput').value.trim(); if (!v) return; addMemory(v, 'you'); $('#memInput').value = ''; });
+$('#memList').addEventListener('change', ev => {
+  const inp = ev.target.closest('.minput'); if (!inp) return;
+  const id = inp.closest('li').dataset.id, m = state.memory.find(x => x.id === id); if (!m) return;
+  const v = inp.value.trim(); if (!v) { removeMemory(id); return; }
+  if (v !== m.text) { m.text = v; sPut('memory', m.id, m); toast('Memory updated.'); }
+});
+$('#newRoutine').addEventListener('submit', ev => {
+  ev.preventDefault();
+  const r = {id: rid('r'), title: $('#nrName').value.trim(), prompt: $('#nrPrompt').value.trim(), apps: $$('#nrApps input:checked').map(i => i.value), desc: '', at: Date.now()};
+  if (!r.title || !r.prompt) return;
+  state.routines.push(r); sPut('routines', r.id, r); renderRoutines();
+  ev.target.reset(); toast(`Saved “${r.title}”.`);
+});
+$('#modes').addEventListener('change', e => { if (e.target.name === 'mode') setSetting('mode', e.target.value); });
+$('#tiers').addEventListener('change', e => { if (e.target.name === 'tier') setSetting('tier', e.target.value); });
+$('#appsList').addEventListener('change', e => { const k = e.target.dataset.app; if (!k) return; setSetting('off', e.target.checked ? settings.off.filter(x => x !== k) : [...settings.off, k]); });
+$('#budget').addEventListener('change', e => setSetting('budget', Math.max(5, Math.min(80, parseInt(e.target.value, 10) || 30))));
+$('#autoMem').addEventListener('change', e => setSetting('autoMemory', e.target.checked));
+$('#voiceSel').addEventListener('change', e => setSetting('voice', e.target.value));
+$('#schedForm').addEventListener('submit', ev => { ev.preventDefault(); createSchedule(); });
+$('#schedCancel').addEventListener('click', () => schedDlg.close());
+window.addEventListener('hashchange', route);
+document.addEventListener('visibilitychange', () => { if (!document.hidden && caps.mcp) refreshApps(); });
+
+/* ---------- boot ---------- */
+renderRoutines(); renderChips(); renderAppsPanel(); renderMemory(); renderActivity(); applySettingsUI(); route(); autosize();
+use('sample').then(v => { caps.sample = v; resolved.add('sample'); $('#noAgent').hidden = !!v; });
+use('mcp').then(v => { caps.mcp = v; resolved.add('mcp'); refreshApps(); });
+use('tts').then(v => { caps.tts = v; resolved.add('tts'); });
+use('dictation').then(d => {
+  caps.dictation = d; resolved.add('dictation'); if (!d) return;
+  micBtn.hidden = false;
+  d.onPartial(({text}) => { input.value = dictBase + text; autosize(); });
+  d.onFinal(({text}) => { dictBase = dictBase + text + ' '; input.value = dictBase; autosize(); });
+  d.onState(({state: st}) => { dictating = st === 'listening'; micBtn.classList.toggle('on', dictating); micBtn.setAttribute('aria-label', dictating ? 'Stop dictating' : 'Dictate'); });
+});
+Promise.all([use('db'), use('user')]).then(([db, user]) => storeInit(db, user)).then(loadAll).catch(() => {});
+}
+</script>
+</body>
+</html>
