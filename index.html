@@ -201,6 +201,20 @@ dl.kv dd{margin:0;overflow-wrap:anywhere}
 .sw:checked{background:var(--acc)}
 .sw:checked::after{left:23px;background:var(--acci)}
 .swl{display:inline-flex;align-items:center;min-height:44px;cursor:pointer}
+.models{display:grid;gap:10px}
+.mcard{display:flex;align-items:center;gap:12px;border:1.5px solid var(--line);border-radius:18px;padding:12px 14px;flex-wrap:wrap}
+.mcard:has(input:checked){border-color:var(--acc);background:var(--field);color:var(--fink)}
+.mcard:has(input:checked) .note{color:inherit}
+.mcard label{display:flex;align-items:center;gap:12px;flex:1 1 220px;min-height:44px;cursor:pointer}
+.mcard input[type=radio]{width:20px;height:20px;accent-color:var(--acc);flex:none;margin:0}
+.mcard b{font:700 17px/1.25 var(--hd);display:block}
+.mcard .tagf{font-size:12px;padding:2px 8px;border-radius:999px;border:1px solid currentColor;margin-left:6px;font-weight:600;vertical-align:2px}
+.mact{display:flex;gap:6px;margin-left:auto}
+.mrow{display:flex;gap:8px}
+.mrow input{flex:1;min-width:0}
+.gbox{border:1px solid var(--line);border-radius:18px;padding:16px;display:flex;align-items:center;gap:12px;flex-wrap:wrap;margin-bottom:14px}
+.gbox b{font:700 18px/1.2 var(--hd)}
+.gbox .note{flex:1 1 240px}
 .apps{display:grid;grid-template-columns:repeat(auto-fill,minmax(300px,1fr));gap:14px}
 .appcard{border:1px solid var(--line);border-radius:18px;padding:16px;display:grid;gap:10px;align-content:start}
 .ah{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
@@ -247,7 +261,7 @@ dialog::backdrop{background:rgba(0,0,0,.45)}
       <a href="#routines" data-nav="routines" data-ic="rep">Routines</a>
       <a href="#memory" data-nav="memory" data-ic="mem">Memory</a>
       <a href="#activity" data-nav="activity" data-ic="act">Activity</a>
-      <a href="#apps" data-nav="apps" data-ic="grid">Apps and approvals</a>
+      <a href="#apps" data-nav="apps" data-ic="grid">Models and apps</a>
     </nav>
     <h2 class="sh">Recent tasks</h2>
     <ul class="threads" id="threadList"><li class="empty">Your tasks will appear here.</li></ul>
@@ -333,11 +347,17 @@ dialog::backdrop{background:rgba(0,0,0,.45)}
 
     <section id="v-apps" class="view" hidden>
       <div class="wrap">
-        <h1 class="ph">Apps and approvals</h1>
-        <p class="psub">Choose what Ensemble may do without asking, and which apps it can use.</p>
+        <h1 class="ph">Models, apps and approvals</h1>
+        <p class="psub">Choose which AI model runs the agent, what it may do without asking, and which apps it can use.</p>
+        <h2>Model</h2>
+        <p class="note" id="modelsNote" style="margin-bottom:14px"></p>
+        <div class="models" id="modelsList" role="radiogroup" aria-label="Model that runs the agent"></div>
+        <div class="arow" style="margin-top:12px"><button type="button" class="btn" id="addModel" hidden>Add a model</button></div>
+        <div class="sec">
         <h2>When to ask you</h2>
         <div class="modes" id="modes"></div>
-        <div class="sec">
+        </div>
+        <div class="sec" id="tierSec">
           <h2>How hard to think</h2>
           <div class="modes" id="tiers"></div>
         </div>
@@ -349,6 +369,7 @@ dialog::backdrop{background:rgba(0,0,0,.45)}
         <div class="sec">
           <h2>Connected apps</h2>
           <p class="note" id="appsNote" style="margin-bottom:14px">Actions marked “asks” wait for your approval under the current setting.</p>
+          <div id="googleBox"></div>
           <div class="apps" id="appsList"></div>
           <p class="note" id="dataNote" style="margin-top:18px"></p>
         </div>
@@ -365,6 +386,7 @@ dialog::backdrop{background:rgba(0,0,0,.45)}
       <option value="send">Ask before sending</option>
       <option value="all">Ask before every step</option>
     </select>
+    <select id="modelSel" class="pill" aria-label="Model that runs the agent"></select>
     <select id="tierSel" class="pill" aria-label="How hard to think">
       <option value="quick">Fast</option>
       <option value="default">Balanced</option>
@@ -387,6 +409,24 @@ dialog::backdrop{background:rgba(0,0,0,.45)}
     <label class="check"><input type="checkbox" id="schedPush" checked> Notify my phone when it’s done</label>
     <p class="err" id="schedErr" hidden></p>
     <div class="arow end" style="margin-top:16px"><button type="button" class="btn ghost" id="schedCancel">Cancel</button><button type="submit" class="btn primary" id="schedGo">Schedule</button></div>
+  </form>
+</dialog>
+
+<dialog id="modelDlg">
+  <form id="modelForm">
+    <h3 class="dh" id="modelDlgTitle">Add a model</h3>
+    <p class="note" style="margin-bottom:16px">Pick a service, then the model it should use. Free options run on your own computer.</p>
+    <div class="field"><label for="mProvider">Service</label><select id="mProvider"></select><p class="note" id="mProvNote"></p></div>
+    <div class="field" id="mUrlRow"><label for="mUrl">Address</label><input id="mUrl" inputmode="url" spellcheck="false" placeholder="http://localhost:11434/v1"></div>
+    <div class="field" id="mKeyRow"><label for="mKey">API key</label><input id="mKey" type="password" autocomplete="off" spellcheck="false"><p class="note" id="mKeyNote"></p></div>
+    <div class="field"><label for="mModel">Model</label>
+      <div class="mrow"><input id="mModel" list="mModelList" spellcheck="false" autocapitalize="off" required><button type="button" class="btn" id="mLoad">Find models</button></div>
+      <datalist id="mModelList"></datalist><p class="note" id="mModelNote"></p></div>
+    <div class="field"><label for="mName">Name in menus</label><input id="mName" placeholder="Optional"></div>
+    <label class="check"><input type="checkbox" id="mLite"> Small model: offer it only the tools a task needs</label>
+    <p class="err" id="mErr" hidden></p>
+    <p class="note" id="mOk" hidden></p>
+    <div class="arow end" style="margin-top:16px"><button type="button" class="btn ghost" id="mCancel">Cancel</button><button type="button" class="btn" id="mTest">Test</button><button type="submit" class="btn primary">Save</button></div>
   </form>
 </dialog>
 
@@ -495,7 +535,7 @@ const BUILTIN = [
 
 /* ---------- state ---------- */
 const state = {threads: [], thread: null, memory: [], ledger: [], routines: [], triggers: null, trigErr: '', appStatus: {}, mcpErr: null, view: 'home', actFilter: 'All'};
-let settings = {mode: 'changes', tier: 'default', budget: 30, autoMemory: true, voice: '', off: []};
+let settings = {mode: 'changes', tier: 'default', budget: 30, autoMemory: true, voice: '', off: [], models: [], activeModel: ''};
 let run = null;
 const caps = {};
 const resolved = new Set();
@@ -503,7 +543,126 @@ const resolved = new Set();
 /* ---------- platform capabilities ---------- */
 const claudeReady = new Promise(res => { let n = 0; const t = () => (window.claude && typeof window.claude.use === 'function') ? res(window.claude) : (n++ > 60 ? res(null) : setTimeout(t, 100)); t(); });
 const memo = {};
-const use = n => memo[n] || (memo[n] = claudeReady.then(c => c ? c.use(n) : null).catch(() => null));
+// Standalone: the page is served by Ensemble's own server (server.js), which
+// relays model calls and Google APIs. Inside Claude it uses the artifact runtime.
+const TOKEN_KEY = 'ensemble.v1.token';
+(() => { const q = new URLSearchParams(location.search); const t = q.get('t'); if (t) { try { localStorage.setItem(TOKEN_KEY, t); } catch (e) {} q.delete('t'); history.replaceState(null, '', location.pathname + (q.toString() ? '?' + q : '') + location.hash); } })();
+const accessToken = () => { try { return localStorage.getItem(TOKEN_KEY) || ''; } catch (e) { return ''; } };
+const apiHeaders = () => ({'content-type': 'application/json', ...(accessToken() ? {'x-access-token': accessToken()} : {})});
+let SA = null;
+async function health() {
+  const r = await fetch('/api/health', {headers: apiHeaders(), cache: 'no-store'});
+  if (!r.ok) return null;
+  const j = await r.json();
+  return j && j.standalone ? j : null;
+}
+const serverReady = (async () => {
+  await new Promise(r => setTimeout(r, 30));
+  if (window.claude || !/^https?:$/.test(location.protocol)) return null;
+  try { SA = await health(); } catch (e) { SA = null; }
+  return SA;
+})();
+async function api(path, body, signal) {
+  let r;
+  try { r = await fetch(path, {method: 'POST', headers: apiHeaders(), body: JSON.stringify(body || {}), signal}); }
+  catch (e) { if (signal?.aborted) throw e; const x = new Error('Ensemble’s server isn’t answering. Is it still running?'); x.code = 'server_unavailable'; throw x; }
+  let j = null; try { j = await r.json(); } catch (e) {}
+  if (!r.ok) { const x = new Error(j?.error?.message || `Server error ${r.status}`); x.code = j?.error?.code || 'error'; throw x; }
+  return j;
+}
+const GOOGLE_SERVERS = ['Gmail', 'Google Calendar', 'Google Drive', 'Google Docs', 'Google Sheets'];
+function standaloneCap(n) {
+  if (n === 'mcp') return {
+    async listTools() {
+      SA = (await health().catch(() => null)) || SA;
+      if (!SA?.google?.connected) return {servers: []};
+      return {servers: APPS.filter(a => GOOGLE_SERVERS.includes(a.server)).map(a => ({server: a.server, authStatus: 'connected', tools: a.tools.map(t => ({name: t[0]}))}))};
+    },
+    async callTool(server, tool, args) { const j = await api('/api/google/call', {server, tool, args, tz: TZ}); return {structuredContent: j.result}; },
+    async describeTool() { return null; },
+  };
+  if (n === 'tts' && 'speechSynthesis' in window) return {
+    speak: text => new Promise((resolve) => { speechSynthesis.cancel(); const u = new SpeechSynthesisUtterance(text); u.onend = u.onerror = () => resolve(); speechSynthesis.speak(u); }),
+    stop: () => speechSynthesis.cancel(),
+  };
+  return null;
+}
+const use = n => memo[n] || (memo[n] = serverReady.then(sa => sa ? standaloneCap(n) : claudeReady.then(c => c ? c.use(n) : null)).catch(() => null));
+
+/* ---------- models: which AI service runs the agent ---------- */
+// "builtin" is Claude through claude.ai (only inside Claude). Every other
+// service goes through server.js, which holds server-side keys if you set them.
+const PROVIDERS = {
+  builtin: {name: 'Claude in claude.ai', short: 'Claude', note: 'Uses your Claude plan. Works when this page is open in Claude.'},
+  ollama: {name: 'Ollama (on your computer)', short: 'Ollama', free: true, url: 'http://localhost:11434/v1', note: 'Free and private: open models run on your own machine. Install Ollama, then run “ollama pull qwen3” or another model with tool support.', suggest: ['qwen3', 'qwen3:30b', 'gpt-oss:20b', 'llama3.1:8b', 'mistral-small']},
+  lmstudio: {name: 'LM Studio (on your computer)', short: 'LM Studio', free: true, url: 'http://localhost:1234/v1', note: 'Free and private. Load a model in LM Studio and start its local server.', suggest: []},
+  openrouter: {name: 'OpenRouter', short: 'OpenRouter', key: true, keyUrl: 'openrouter.ai/keys', note: 'One key for many models, open and closed. Models whose names end in “:free” cost nothing but have tight limits.', suggest: []},
+  groq: {name: 'Groq', short: 'Groq', key: true, keyUrl: 'console.groq.com/keys', note: 'Fast hosted open models, with a free tier that has rate limits.', suggest: []},
+  anthropic: {name: 'Anthropic (Claude API)', short: 'Claude API', key: true, keyUrl: 'console.anthropic.com', note: 'Claude through your own Anthropic API key, billed by use.', suggest: ['claude-opus-5-6', 'claude-sonnet-5-6', 'claude-haiku-5-5']},
+  openai: {name: 'OpenAI', short: 'OpenAI', key: true, keyUrl: 'platform.openai.com/api-keys', note: 'OpenAI models through your own API key, billed by use.', suggest: []},
+  gemini: {name: 'Google Gemini', short: 'Gemini', key: true, keyUrl: 'aistudio.google.com/apikey', note: 'Gemini through Google AI Studio. Has a free tier with limits.', suggest: []},
+  mistral: {name: 'Mistral', short: 'Mistral', key: true, keyUrl: 'console.mistral.ai', note: 'Mistral’s hosted models through your own API key.', suggest: []},
+  custom: {name: 'Other (OpenAI-compatible)', short: 'Custom', custom: true, url: '', note: 'Any server that speaks the OpenAI chat completions API with tool calls, such as vLLM, llama.cpp or LocalAI.', suggest: []},
+};
+const CLAUDE_PROFILE = {id: 'builtin', provider: 'builtin', model: '', name: 'Claude in claude.ai'};
+const KEYS = 'ensemble.v1.keys';
+const keysRead = () => { try { return JSON.parse(localStorage.getItem(KEYS) || '{}') || {}; } catch (e) { return {}; } };
+const keyFor = id => keysRead()[id] || '';
+function keySet(id, v) { const o = keysRead(); if (v) o[id] = v; else delete o[id]; try { localStorage.setItem(KEYS, JSON.stringify(o)); } catch (e) {} }
+const builtinOK = () => !SA && !!window.claude;
+function profiles() { return (builtinOK() || !SA ? [CLAUDE_PROFILE] : []).concat(SA ? settings.models : []); }
+function activeProfile() { const all = profiles(); return all.find(p => p.id === settings.activeModel) || all[0] || null; }
+const profileLabel = p => p.provider === 'builtin' ? p.name : (p.name || `${p.model} · ${PROVIDERS[p.provider]?.short || p.provider}`);
+async function seedModels() {
+  if (!SA || settings.models.length) return;
+  const seeds = [];
+  for (const k of ['ollama', 'lmstudio']) { const list = SA.local?.[k]; if (list?.length) seeds.push({id: rid('mdl'), provider: k, model: list[0], baseUrl: PROVIDERS[k].url, name: '', lite: true}); }
+  for (const k of ['anthropic', 'openai', 'gemini', 'openrouter', 'groq', 'mistral']) if (SA.serverKeys?.[k] && PROVIDERS[k].suggest[0]) seeds.push({id: rid('mdl'), provider: k, model: PROVIDERS[k].suggest[0], name: '', lite: false});
+  if (!seeds.length) return;
+  settings.models = seeds; settings.activeModel = seeds[0].id; saveSettings();
+}
+// Small models do better with fewer tools: keep the apps a task mentions.
+const LITE_SKIP = new Set(['list_labels', 'untrash_thread', 'unlabel_thread', 'update_draft', 'delete_draft', 'list_drafts', 'get_message', 'list_calendars', 'search_events', 'get_event', 'get_file_metadata', 'list_recent_files', 'update_doc']);
+const LITE_APPS = {gmail: /mail|inbox|email|e-mail|reply|draft|thread|newsletter|unsubscribe|receipt|invoice|bill|follow|send|forward/i, gcal: /calendar|meeting|event|schedule|agenda|today|tomorrow|week|book|invite|rsvp|free time|slot|call|trip|flight/i, gdrive: /drive|file|doc|document|folder|pdf|notes|slides/i, gdocs: /\bdocs?\b|document/i, gsheets: /sheet|spreadsheet|budget|expense|table|log/i};
+function liteFilter(tools, text) {
+  const want = new Set(Object.entries(LITE_APPS).filter(([, re]) => re.test(text)).map(([k]) => k));
+  if (!want.size) { want.add('gmail'); want.add('gcal'); }
+  return tools.filter(t => { const m = /^(gmail|gcal|gdrive|gdocs|gsheets)_(.+)$/.exec(t.name); return !m || (want.has(m[1]) && !LITE_SKIP.has(m[2])); });
+}
+// The agent loop for every service but built-in Claude: ask the model, run
+// the tools it calls (through the same approval cards), repeat until it answers.
+async function runExternal(profile, messages, {tools, signal, onText}) {
+  const defs = tools.map(t => ({name: t.name, description: t.description, parameters: t.inputSchema}));
+  const byName = new Map(tools.map(t => [t.name, t]));
+  const ctx = messages[messages.length - 1].content.match(/^<context>\n([\s\S]*?)\n<\/context>\n\n/);
+  const convo = [];
+  if (ctx) convo.push({role: 'system', content: ctx[1]});
+  convo.push(...messages.map((m, i) => i === messages.length - 1 && ctx ? {...m, content: m.content.slice(ctx[0].length)} : m));
+  const prof = {provider: profile.provider, model: profile.model, baseUrl: profile.baseUrl, apiKey: keyFor(profile.id)};
+  let said = '', seen = new Map();
+  for (let turn = 0; turn < 40; turn++) {
+    const res = await api('/api/llm', {profile: prof, messages: convo, tools: defs}, signal);
+    if (res.text) { said = res.text; onText({text: said}); }
+    if (!res.tool_calls?.length) return {text: res.text || said, truncated: res.stop === 'length'};
+    convo.push({role: 'assistant', content: res.text || '', tool_calls: res.tool_calls});
+    for (const c of res.tool_calls) {
+      if (signal.aborted) throw new DOMException('Stopped', 'AbortError');
+      const t = byName.get(c.name);
+      const sig = c.name + JSON.stringify(c.arguments);
+      let out;
+      if (!t) out = `Error: there is no tool named "${c.name}". Use only the tools you were given.`;
+      else if (c.parse_error) out = 'Error: your arguments were not valid JSON. Call the tool again with a JSON object that matches its schema.';
+      else if ((seen.get(sig) || 0) >= 2 && t.name !== 'update_plan') out = 'You already made this exact call twice. Use the earlier result, try something different, or answer the user.';
+      else {
+        seen.set(sig, (seen.get(sig) || 0) + 1);
+        try { const v = await t.execute(c.arguments || {}); out = typeof v === 'string' ? v : JSON.stringify(v); }
+        catch (e) { if (signal.aborted || !run) throw e; out = 'Error: ' + (e?.message || 'the tool failed'); }
+      }
+      convo.push({role: 'tool', tool_call_id: c.id, content: out});
+    }
+  }
+  return {text: (said ? said + '\n\n' : '') + 'I stopped after 40 rounds of tool calls. Ask me to continue if needed.', truncated: true};
+}
 
 /* ---------- storage: private per viewer in the artifact db, else this browser ---------- */
 const LS = 'ensemble.v1.';
@@ -562,7 +721,9 @@ function saveSettings() {
 }
 
 async function loadAll() {
-  try { const s = await sGetSettings(); if (s) settings = {...settings, ...s, off: Array.isArray(s.off) ? s.off : []}; } catch (e) {}
+  await serverReady;
+  try { const s = await sGetSettings(); if (s) settings = {...settings, ...s, off: Array.isArray(s.off) ? s.off : [], models: Array.isArray(s.models) ? s.models.filter(m => m && PROVIDERS[m.provider] && m.provider !== 'builtin') : []}; } catch (e) {}
+  await seedModels();
   applySettingsUI();
   const [th, mem, led, rt] = await Promise.all(['threads', 'memory', 'ledger', 'routines'].map(l => sAll(l).catch(() => null)));
   const merge = (cur, got) => { if (!got) return cur; const ids = new Set(cur.map(x => x.id)); return cur.concat(got.filter(x => !ids.has(x.id))); };
@@ -583,14 +744,14 @@ async function refreshApps() {
     try { const r = await mcp.listTools(); state.appStatus = {}; for (const s of r.servers || []) state.appStatus[s.server] = s; state.mcpErr = null; }
     catch (err) { state.mcpErr = err; state.appStatus = {}; }
   }
-  renderChips(); renderAppsPanel(); renderRoutines();
+  renderChips(); renderAppsPanel(); renderRoutines(); renderGoogle();
   if (ccrOK() && state.appStatus[CCR]?.authStatus === 'connected' && state.triggers === null) loadTriggers();
 }
 function appState(a) {
-  if (!caps.mcp) return resolved.has('mcp') ? {text: 'Unavailable here', cls: 'warn', fix: 'Open this page in Claude, signed in, to use your apps.'} : {text: 'Checking…', cls: ''};
+  if (!caps.mcp) return resolved.has('mcp') ? {text: 'Unavailable here', cls: 'warn', fix: 'Open this page in Claude, signed in, or run Ensemble’s own server, to use your apps.'} : {text: 'Checking…', cls: ''};
   if (state.mcpErr) return {text: 'Unavailable', cls: 'warn', fix: state.mcpErr.code === 'held_export' && state.mcpErr.message ? state.mcpErr.message : 'Connectors can’t run on this page for you right now.'};
   const info = state.appStatus[a.server];
-  if (!info || !(info.tools || []).length) return {text: 'Not connected', cls: 'warn', fix: `Connect ${a.server} in claude.ai Settings → Connectors, then come back.`, off: true};
+  if (!info || !(info.tools || []).length) return {text: 'Not connected', cls: 'warn', fix: SA ? (GOOGLE_SERVERS.includes(a.server) ? 'Connect Google above to use it.' : 'Not available on your own server yet.') : `Connect ${a.server} in claude.ai Settings → Connectors, then come back.`, off: true};
   if (info.authStatus === 'needs_reauth') return {text: 'Reconnect', cls: 'warn', fix: `Reconnect ${a.server} in claude.ai Settings → Connectors.`};
   if (info.authStatus === 'connected') return {text: 'Connected', cls: 'ok'};
   return {text: 'Asks on first use', cls: 'ok'};
@@ -609,8 +770,8 @@ function payloadOf(r) {
 function mcpErrText(err, server) {
   const c = err?.code;
   const m = {
-    needs_reauth: `${server} needs to be reconnected in claude.ai Settings → Connectors.`,
-    server_not_connected: `${server} isn’t connected. Check claude.ai Settings → Connectors.`,
+    needs_reauth: SA ? 'Google sign-in expired. Connect Google again on the Models and apps page.' : `${server} needs to be reconnected in claude.ai Settings → Connectors.`,
+    server_not_connected: SA ? 'Google isn’t connected. Connect it on the Models and apps page.' : `${server} isn’t connected. Check claude.ai Settings → Connectors.`,
     selection_required: `Choose which ${server} account to use in the prompt Claude showed.`,
     not_in_manifest: `${server} isn’t allowed for this page in this view.`,
     blocked_by_policy: `This ${server} action isn’t available here.`,
@@ -766,7 +927,7 @@ function buildMessages(th) {
   last.content = `<context>\n${contextBlock()}\n</context>\n\n${last.content}`;
   return merged;
 }
-function buildTools() {
+function buildTools(opts = {}) {
   const tools = [
     {name: 'update_plan', description: 'Show or update your step-by-step plan to the user. Call it before a multi-step task and again as steps finish. Each call replaces the whole plan.', inputSchema: O({steps: Arr('All steps in order', O({text: Str('Short step, under 8 words'), status: En('State', ['todo', 'doing', 'done', 'skipped'])}, ['text', 'status']))}, ['steps']), execute: inp => { const r = run; if (!r) throw new Error('Task stopped.'); r.t.plan = (inp?.steps || []).slice(0, 10).map(s => ({text: String(s.text || '').slice(0, 120), status: ['todo', 'doing', 'done', 'skipped'].includes(s.status) ? s.status : 'todo'})); r.tv.plan(); return 'Plan shown to the user.'; }},
     {name: 'ask_user', description: 'Ask the user a quick question when a choice matters (which person, which time, send or draft). Give 2 to 4 short options when you can. Returns their answer.', inputSchema: O({question: Str('The question'), options: Arr('2 to 4 short answer options')}, ['question']), execute: inp => askUser(inp || {})},
@@ -793,7 +954,7 @@ function buildTools() {
       tools.push({name: `${app.key}_${def[0]}`, description: `[${app.server}] ${def[2]}`, inputSchema: def[3], execute: inp => callConnector(app, def, inp || {})});
     }
   }
-  return tools;
+  return opts.lite ? liteFilter(tools, opts.text || '') : tools;
 }
 function addStep(r, s) { s.id = rid('s'); r.t.steps.push(s); r.tv.step(s); return s; }
 async function callConnector(app, def, input) {
@@ -823,7 +984,7 @@ async function callConnector(app, def, input) {
     return forModel(p) + (note ? `\n\nNote from the user when approving: ${note}` : '');
   } catch (err) {
     s.status = 'error'; s.ms = Date.now() - s.started; s.err = mcpErrText(err, app.server); if (r.tv) r.tv.step(s);
-    const detail = err?.code === 'tool_error' && err.message ? ` Details: ${String(err.message).slice(0, 800)}` : '';
+    const detail = (err?.code === 'tool_error' || (SA && err?.code === 'upstream_error')) && err.message ? ` Details: ${String(err.message).slice(0, 800)}` : '';
     throw new Error(s.err + detail);
   }
 }
@@ -887,6 +1048,9 @@ function updatePending() {
   document.title = n ? `(${n}) Ensemble` : 'Ensemble';
 }
 function sampleErr(err) {
+  if (err?.code === 'missing_key') return err.message;
+  if (err?.code === 'server_unavailable' && SA) return err.message + ' If you use a model on your computer, check that it’s running.';
+  if (err?.code === 'upstream_error') return `The model service said: ${err.message}`;
   if (err?.code === 'not_granted') return 'This page isn’t allowed to use Claude for you. Allow it when Claude asks, then try again.';
   if (err?.code === 'rate_limited') return 'Claude is busy right now. Wait a moment, then try again.';
   return err?.message ? String(err.message) : 'Something went wrong. Try again.';
@@ -894,15 +1058,18 @@ function sampleErr(err) {
 async function startRun(text, label) {
   text = String(text || '').trim();
   if (!text || run) return;
-  const sample = await use('sample');
-  if (!sample) { toast('The agent can’t reach Claude in this view. Open the page in Claude, signed in.'); return; }
+  await serverReady;
+  const prof = activeProfile();
+  const sample = prof?.provider === 'builtin' ? await use('sample') : null;
+  if (!prof || (prof.provider === 'builtin' && !sample)) { toast(SA ? 'Add a model first on the Models and apps page.' : 'The agent can’t reach Claude in this view. Open the page in Claude, signed in.'); if (SA) location.hash = '#apps'; return; }
+  if (prof.provider !== 'builtin' && !prof.model) { toast('Pick a model for this service on the Models and apps page.'); location.hash = '#apps'; return; }
   if (!state.thread) {
     const th = {id: rid('t'), title: clip((label || text).replace(/\s+/g, ' '), 60), created: Date.now(), updated: Date.now(), messages: []};
     state.threads.push(th); state.thread = th;
   }
   const th = state.thread;
   const u = {role: 'user', text, label: label || '', at: Date.now()};
-  const t = {role: 'assistant', text: '', at: Date.now(), status: 'running', plan: [], steps: []};
+  const t = {role: 'assistant', text: '', at: Date.now(), status: 'running', plan: [], steps: [], model: prof.provider === 'builtin' ? `Claude · ${(TIERS.find(x => x[0] === settings.tier) || [, 'Balanced'])[1]}` : profileLabel(prof)};
   th.messages.push(u, t); th.updated = Date.now();
   if (input.value.trim() === text) { input.value = ''; autosize(); }
   run = {th, t, tv: null, ctrl: new AbortController(), allow: new Set(), count: 0, pending: new Set(), started: Date.now()};
@@ -913,10 +1080,11 @@ async function startRun(text, label) {
   const tick = setInterval(() => tv.head(), 1000);
   setBusy(true); renderThreads(); saveThread(th);
   try {
-    const res = await sample(buildMessages(th), {
-      tools: buildTools(), signal: r.ctrl.signal, modelTier: settings.tier, cache: false,
-      onText: ({text: full}) => { if (run === r) { t.text = full; tv.answer(); } },
-    });
+    const onText = ({text: full}) => { if (run === r) { t.text = full; tv.answer(); } };
+    const recent = th.messages.filter(m => m.role === 'user').slice(-3).map(m => m.text).join('\n');
+    const res = prof.provider === 'builtin'
+      ? await sample(buildMessages(th), {tools: buildTools(), signal: r.ctrl.signal, modelTier: settings.tier, cache: false, onText})
+      : await runExternal(prof, buildMessages(th), {tools: buildTools({lite: prof.lite, text: recent}), signal: r.ctrl.signal, onText});
     t.text = res?.text ?? t.text; t.status = 'done';
     if (res?.truncated) t.note = 'The answer was cut off. Ask Ensemble to continue.';
   } catch (err) {
@@ -1054,7 +1222,7 @@ function renderTurn(t, live) {
       const foot = $('.tfoot', el);
       if (t.text) {
         foot.hidden = false;
-        foot.innerHTML = `${caps.tts ? `<button type="button" class="btn sm" data-f="speak">${ic('spk')}Read aloud</button>` : ''}<button type="button" class="btn sm" data-f="copy">${ic('copy')}Copy</button><button type="button" class="btn sm" data-f="save">${ic('save')}Save as routine</button>`;
+        foot.innerHTML = `${caps.tts ? `<button type="button" class="btn sm" data-f="speak">${ic('spk')}Read aloud</button>` : ''}<button type="button" class="btn sm" data-f="copy">${ic('copy')}Copy</button><button type="button" class="btn sm" data-f="save">${ic('save')}Save as routine</button>${t.model ? `<span class="note" style="margin-left:auto;align-self:center">${esc(t.model)}</span>` : ''}`;
       }
       if (t.text && t.steps.length) $('.trace', el).open = false;
     },
@@ -1190,7 +1358,132 @@ function renderAppsPanel() {
     return `<article class="appcard"><div class="ah"><b>${esc(a.server)}</b><span class="chip ${s.cls}"><span class="dot"></span>${esc(s.text)}</span><label class="swl"><input type="checkbox" class="sw" data-app="${a.key}" ${on ? 'checked' : ''} aria-label="Let Ensemble use ${esc(a.server)}"></label></div>${s.fix ? `<p class="note">${esc(s.fix)}</p>` : ''}<div class="tl">${a.tools.map(([n, risk]) => { const asks = needsApproval(risk, n, null); return `<span class="tt ${asks ? 'asks' : ''}">${esc(READ_LBL[n] || WRITE_LBL[n] || nice(n))}${asks ? ' · asks' : ''}</span>`; }).join('')}</div></article>`;
   }).join('');
 }
+function renderModels() {
+  const all = profiles(), act = activeProfile();
+  const builtin = act?.provider === 'builtin';
+  $('#modelSel').innerHTML = all.map(p => `<option value="${esc(p.id)}" ${act && p.id === act.id ? 'selected' : ''}>${esc(profileLabel(p))}</option>`).join('') + (SA ? '<option value="__add">Add a model…</option>' : '');
+  $('#modelSel').hidden = !SA && all.length < 2;
+  $('#tierSel').hidden = !builtin; $('#tierSec').hidden = !builtin;
+  $('#addModel').hidden = !SA;
+  $('#modelsNote').textContent = SA
+    ? (all.length ? 'The chosen model plans the task and calls your apps. You can switch for any task from the menu under the task box.' : 'No model yet. Add one: Ollama or LM Studio run free open models on your computer, or use a hosted service with an API key.')
+    : 'Inside Claude, the agent runs on Claude. To use other services or free open models, run Ensemble on your own computer with its server (see the README).';
+  $('#modelsList').innerHTML = all.map(p => {
+    const pv = PROVIDERS[p.provider] || {};
+    const sub = p.provider === 'builtin' ? pv.note : [pv.name, p.model, p.lite ? 'fewer tools' : ''].filter(Boolean).join(' · ');
+    return `<div class="mcard"><label><input type="radio" name="activeModel" value="${esc(p.id)}" ${act && p.id === act.id ? 'checked' : ''}><span><b>${esc(profileLabel(p))}${pv.free ? '<span class="tagf">Free</span>' : ''}</b><span class="note">${esc(sub)}</span></span></label>${p.provider === 'builtin' ? '' : `<span class="mact"><button type="button" class="btn sm" data-medit="${esc(p.id)}">Edit</button><button type="button" class="btn sm" data-mdel="${esc(p.id)}">Remove</button></span>`}</div>`;
+  }).join('');
+}
+function renderGoogle() {
+  const box = $('#googleBox');
+  if (!SA) { box.innerHTML = ''; return; }
+  const g = SA.google || {};
+  const t = accessToken() ? '?t=' + encodeURIComponent(accessToken()) : '';
+  box.innerHTML = `<div class="gbox"><b>Google</b><span class="chip ${g.connected ? 'ok' : 'warn'}"><span class="dot"></span>${g.connected ? 'Connected' : 'Not connected'}</span><p class="note">${
+    !g.configured ? 'To use Gmail, Calendar, Drive, Docs and Sheets, add a Google OAuth client to the server’s .env file, then restart it. The README shows how.'
+    : g.connected ? `Signed in${g.email ? ' as ' + esc(g.email) : ''}. Mail, calendar and files go straight from this server to Google.`
+    : 'Sign in once to let Ensemble use Gmail, Calendar, Drive, Docs and Sheets.'}</p>${
+    g.configured ? (g.connected ? '<button type="button" class="btn" id="gOut">Disconnect</button>' : `<a class="btn primary" href="/auth/google${t}">Connect Google</a>`) : ''}</div>`;
+}
+
+/* model dialog */
+const modelDlg = $('#modelDlg');
+let editing = null;
+function provOptions() { return Object.entries(PROVIDERS).filter(([k]) => k !== 'builtin').map(([k, v]) => `<option value="${k}">${esc(v.name)}${v.free ? ' · free' : ''}</option>`).join(''); }
+function syncProv(keepModel) {
+  const k = $('#mProvider').value, pv = PROVIDERS[k];
+  $('#mProvNote').textContent = pv.note + (pv.keyUrl ? ` Get a key at ${pv.keyUrl}.` : '');
+  const urlRow = !!(pv.url !== undefined);
+  $('#mUrlRow').hidden = !urlRow;
+  if (urlRow && (!keepModel || !$('#mUrl').value)) $('#mUrl').value = pv.url || '';
+  $('#mKeyRow').hidden = !(pv.key || pv.custom);
+  const srv = SA?.serverKeys?.[k];
+  $('#mKey').placeholder = srv ? 'Leave blank to use the server’s key' : (pv.custom ? 'Only if your server needs one' : 'Paste your API key');
+  $('#mKeyNote').textContent = srv ? 'The server already has a key for this service.' : 'Kept in this browser only, and sent only to your Ensemble server.';
+  $('#mModelList').innerHTML = (pv.suggest || []).map(m => `<option value="${esc(m)}">`).join('');
+  if (!keepModel) $('#mModel').value = pv.suggest?.[0] || '';
+  $('#mLite').checked = keepModel ? $('#mLite').checked : !!pv.free;
+  $('#mModelNote').textContent = 'Use Find models to list what this service offers. Pick one that supports tool calling.';
+  $('#mErr').hidden = true; $('#mOk').hidden = true;
+}
+function openModel(p) {
+  editing = p || null;
+  $('#modelDlgTitle').textContent = p ? 'Edit model' : 'Add a model';
+  $('#mProvider').innerHTML = provOptions();
+  $('#mProvider').value = p?.provider || (SA?.local?.lmstudio?.length && !SA?.local?.ollama?.length ? 'lmstudio' : 'ollama');
+  $('#mUrl').value = p?.baseUrl || ''; $('#mKey').value = p ? keyFor(p.id) : ''; $('#mName').value = p?.name || ''; $('#mLite').checked = !!p?.lite;
+  syncProv(!!p);
+  if (p) $('#mModel').value = p.model;
+  modelDlg.showModal();
+}
+function formProfile() {
+  const k = $('#mProvider').value;
+  return {id: editing?.id || rid('mdl'), provider: k, model: $('#mModel').value.trim(), baseUrl: PROVIDERS[k].url !== undefined ? $('#mUrl').value.trim() : '', name: $('#mName').value.trim(), lite: $('#mLite').checked};
+}
+const formReq = p => ({provider: p.provider, model: p.model, baseUrl: p.baseUrl, apiKey: $('#mKey').value.trim()});
+function mMsg(ok, text) { $('#mErr').hidden = ok; $('#mOk').hidden = !ok; $(ok ? '#mOk' : '#mErr').textContent = text; }
+$('#mProvider').addEventListener('change', () => syncProv(false));
+$('#mCancel').addEventListener('click', () => modelDlg.close());
+$('#mLoad').addEventListener('click', async () => {
+  const b = $('#mLoad'); b.disabled = true; mMsg(true, 'Looking…');
+  try {
+    const {models} = await api('/api/models', {profile: formReq(formProfile())});
+    $('#mModelList').innerHTML = models.slice(0, 400).map(m => `<option value="${esc(m)}">`).join('');
+    if (models.length && !$('#mModel').value) $('#mModel').value = models[0];
+    mMsg(true, models.length ? `Found ${models.length} models. Click the Model box to pick one.` : 'The service listed no models. Type the model name instead.');
+  } catch (e) { mMsg(false, e.message); }
+  b.disabled = false;
+});
+$('#mTest').addEventListener('click', async () => {
+  const p = formProfile(); if (!p.model) { mMsg(false, 'Enter a model first.'); return; }
+  const b = $('#mTest'); b.disabled = true; mMsg(true, 'Asking the model…');
+  try {
+    const t0 = Date.now();
+    const res = await api('/api/llm', {profile: {...formReq(p)}, messages: [{role: 'user', content: 'What is 2+2? Use the add tool.'}], tools: [{name: 'add', description: 'Add two numbers', parameters: O({a: {type: 'number'}, b: {type: 'number'}}, ['a', 'b'])}], max_tokens: 400});
+    const secs = ((Date.now() - t0) / 1000).toFixed(1);
+    mMsg(true, res.tool_calls?.length ? `Works, and it can call tools (${secs}s).` : `It answered in ${secs}s, but didn’t call the test tool. It may struggle with apps; try a larger model or one with tool support.`);
+  } catch (e) { mMsg(false, e.message); }
+  b.disabled = false;
+});
+$('#modelForm').addEventListener('submit', ev => {
+  ev.preventDefault();
+  const p = formProfile();
+  if (!p.model) { mMsg(false, 'Enter a model name.'); return; }
+  if (PROVIDERS[p.provider].url !== undefined && !/^https?:\/\//.test(p.baseUrl)) { mMsg(false, 'Enter an address that starts with http:// or https://.'); return; }
+  if (PROVIDERS[p.provider].key && !$('#mKey').value.trim() && !SA?.serverKeys?.[p.provider]) { mMsg(false, 'Paste an API key for this service.'); return; }
+  keySet(p.id, $('#mKey').value.trim());
+  const i = settings.models.findIndex(x => x.id === p.id);
+  const list = settings.models.slice(); if (i >= 0) list[i] = p; else list.push(p);
+  settings.models = list; settings.activeModel = p.id;
+  modelDlg.close(); applySettingsUI(); saveSettings(); toast(`${profileLabel(p)} will run your tasks.`);
+});
+$('#addModel').addEventListener('click', () => openModel(null));
+$('#modelsList').addEventListener('change', e => { if (e.target.name === 'activeModel') setSetting('activeModel', e.target.value); });
+$('#modelsList').addEventListener('click', async e => {
+  const ed = e.target.closest('[data-medit]'), del = e.target.closest('[data-mdel]');
+  if (ed) openModel(settings.models.find(m => m.id === ed.dataset.medit));
+  if (del) {
+    const m = settings.models.find(x => x.id === del.dataset.mdel); if (!m) return;
+    if (!(await confirmBox(`Remove ${profileLabel(m)}?`, 'Remove'))) return;
+    keySet(m.id, '');
+    settings.models = settings.models.filter(x => x.id !== m.id);
+    if (settings.activeModel === m.id) settings.activeModel = settings.models[0]?.id || '';
+    applySettingsUI(); saveSettings();
+  }
+});
+$('#modelSel').addEventListener('change', e => {
+  if (e.target.value === '__add') { const a = activeProfile(); e.target.value = a ? a.id : ''; location.hash = '#apps'; openModel(null); return; }
+  setSetting('activeModel', e.target.value);
+});
+$('#googleBox').addEventListener('click', async e => {
+  if (!e.target.closest('#gOut')) return;
+  if (!(await confirmBox('Disconnect Google? Ensemble won’t be able to read or change your mail, calendar or files until you connect again.', 'Disconnect'))) return;
+  try { await api('/auth/google/logout' + (accessToken() ? '?t=' + encodeURIComponent(accessToken()) : ''), {}); } catch (err) { toast(err.message); }
+  refreshApps();
+});
+
 function applySettingsUI() {
+  renderModels(); renderGoogle();
   $('#modeSel').value = settings.mode; $('#tierSel').value = settings.tier;
   $('#budget').value = settings.budget; $('#autoMem').checked = !!settings.autoMemory; $('#voiceSel').value = settings.voice || '';
   renderAppsPanel(); renderChips();
@@ -1352,7 +1645,12 @@ document.addEventListener('visibilitychange', () => { if (!document.hidden && ca
 
 /* ---------- boot ---------- */
 renderRoutines(); renderChips(); renderAppsPanel(); renderMemory(); renderActivity(); applySettingsUI(); route(); autosize();
-use('sample').then(v => { caps.sample = v; resolved.add('sample'); $('#noAgent').hidden = !!v; });
+use('sample').then(v => { caps.sample = v; resolved.add('sample'); $('#noAgent').hidden = !!v || !!SA; applySettingsUI(); });
+serverReady.then(sa => {
+  if (!sa) return;
+  if (sa.needsToken && !sa.authed) toast('This Ensemble server needs its access token. Open it with ?t=YOUR_TOKEN once.');
+  applySettingsUI();
+});
 use('mcp').then(v => { caps.mcp = v; resolved.add('mcp'); refreshApps(); });
 use('tts').then(v => { caps.tts = v; resolved.add('tts'); });
 use('dictation').then(d => {
